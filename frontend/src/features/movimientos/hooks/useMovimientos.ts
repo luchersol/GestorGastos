@@ -8,7 +8,13 @@ export interface FiltrosMovimiento {
     categoriaId: number | "TODAS";
     fechaInicio: string;
     fechaFin: string;
+    todosLosMeses: boolean;
     busqueda: string;
+}
+
+function obtenerMesActual() {
+    const ahora = new Date();
+    return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}`;
 }
 
 const filtrosIniciales: FiltrosMovimiento = {
@@ -16,12 +22,17 @@ const filtrosIniciales: FiltrosMovimiento = {
     categoriaId: "TODAS",
     fechaInicio: "",
     fechaFin: "",
+    todosLosMeses: false,
     busqueda: ""
 };
 
 export function useMovimientos() {
     const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
     const [filtros, setFiltros] = useState<FiltrosMovimiento>(filtrosIniciales);
+    const [filtrosAplicados, setFiltrosAplicados] =
+        useState<FiltrosMovimiento>(filtrosIniciales);
+    const [mesSeleccionado, setMesSeleccionado] =
+        useState(obtenerMesActual);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -45,55 +56,118 @@ export function useMovimientos() {
     }, [cargarMovimientos]);
 
     const movimientosFiltrados = useMemo(() => {
+        const usarMesSeleccionado =
+            !filtrosAplicados.todosLosMeses &&
+            !filtrosAplicados.fechaInicio &&
+            !filtrosAplicados.fechaFin;
+
         return movimientos.filter((movimiento) => {
             const coincideTipo =
-                filtros.tipo === "TODOS" ||
-                movimiento.tipo === filtros.tipo;
+                filtrosAplicados.tipo === "TODOS" ||
+                movimiento.tipo === filtrosAplicados.tipo;
 
             const coincideCategoria =
-                filtros.categoriaId === "TODAS" ||
-                movimiento.categoria?.id === filtros.categoriaId;
+                filtrosAplicados.categoriaId === "TODAS" ||
+                movimiento.categoriaId === filtrosAplicados.categoriaId;
 
             const coincideFechaInicio =
-                !filtros.fechaInicio ||
-                movimiento.fecha >= filtros.fechaInicio;
+                filtrosAplicados.todosLosMeses ||
+                !filtrosAplicados.fechaInicio ||
+                movimiento.fecha >= filtrosAplicados.fechaInicio;
 
             const coincideFechaFin =
-                !filtros.fechaFin ||
-                movimiento.fecha <= filtros.fechaFin;
+                filtrosAplicados.todosLosMeses ||
+                !filtrosAplicados.fechaFin ||
+                movimiento.fecha <= filtrosAplicados.fechaFin;
+
+            const coincideMes =
+                !usarMesSeleccionado ||
+                movimiento.fecha.substring(0, 7) === mesSeleccionado;
 
             const coincideBusqueda =
-                !filtros.busqueda ||
+                !filtrosAplicados.busqueda ||
                 movimiento.concepto
                     .toLowerCase()
-                    .includes(filtros.busqueda.toLowerCase());
+                    .includes(filtrosAplicados.busqueda.trim().toLowerCase());
 
             return (
                 coincideTipo &&
                 coincideCategoria &&
                 coincideFechaInicio &&
                 coincideFechaFin &&
+                coincideMes &&
                 coincideBusqueda
             );
         });
-    }, [movimientos, filtros]);
+    }, [movimientos, filtrosAplicados, mesSeleccionado]);
 
     const actualizarFiltro = <K extends keyof FiltrosMovimiento>(
         campo: K,
         valor: FiltrosMovimiento[K]
     ) => {
-        setFiltros((actuales) => ({
-            ...actuales,
-            [campo]: valor
-        }));
+        setFiltros((actuales) => {
+            if (campo === "todosLosMeses") {
+                const todosLosMeses = Boolean(valor);
+                return {
+                    ...actuales,
+                    todosLosMeses,
+                    fechaInicio: todosLosMeses ? "" : actuales.fechaInicio,
+                    fechaFin: todosLosMeses ? "" : actuales.fechaFin
+                };
+            }
+
+            if (campo === "fechaInicio" || campo === "fechaFin") {
+                return {
+                    ...actuales,
+                    [campo]: String(valor),
+                    todosLosMeses: false
+                };
+            }
+
+            return {
+                ...actuales,
+                [campo]: valor
+            };
+        });
+    };
+
+    const aplicarFiltros = () => {
+        setFiltrosAplicados({ ...filtros });
+    };
+
+    const limpiarFiltros = () => {
+        const filtrosVacios = { ...filtrosIniciales };
+        setFiltros(filtrosVacios);
+        setFiltrosAplicados(filtrosVacios);
+        setMesSeleccionado(obtenerMesActual());
+    };
+
+    const moverMes = (desplazamiento: number) => {
+        setMesSeleccionado((mesActual) => {
+            const [anio, mes] = mesActual.split("-").map(Number);
+            const nuevaFecha = new Date(anio, mes - 1 + desplazamiento, 1);
+            return `${nuevaFecha.getFullYear()}-${String(
+                nuevaFecha.getMonth() + 1
+            ).padStart(2, "0")}`;
+        });
     };
 
     return {
         movimientos,
+        movimientosFiltrados,
         filtros,
+        mesSeleccionado,
+        mostrarPaginacionMensual:
+            !filtrosAplicados.todosLosMeses &&
+            !filtrosAplicados.fechaInicio &&
+            !filtrosAplicados.fechaFin,
+        mesActual: obtenerMesActual(),
         cargando,
         error,
         actualizarFiltro,
+        aplicarFiltros,
+        limpiarFiltros,
+        moverMes,
         recargar: cargarMovimientos
     };
 }

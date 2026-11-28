@@ -7,11 +7,24 @@ interface Props {
         campo: K,
         valor: FiltrosMovimiento[K]
     ) => void;
+    aplicarFiltros: () => void;
+    limpiarFiltros: () => void;
 }
 
-function MovimientoFilters({ filtros, actualizarFiltro }: Props) {
+function MovimientoFilters({
+    filtros,
+    actualizarFiltro,
+    aplicarFiltros,
+    limpiarFiltros
+}: Props) {
     return (
-        <div className="movement-filters">
+        <form
+            className="movement-filters"
+            onSubmit={(event) => {
+                event.preventDefault();
+                aplicarFiltros();
+            }}
+        >
             <select
                 value={filtros.tipo}
                 onChange={(e) =>
@@ -30,6 +43,7 @@ function MovimientoFilters({ filtros, actualizarFiltro }: Props) {
                 type="date"
                 aria-label="Fecha inicial"
                 value={filtros.fechaInicio}
+                disabled={filtros.todosLosMeses}
                 onChange={(e) =>
                     actualizarFiltro("fechaInicio", e.target.value)
                 }
@@ -39,10 +53,26 @@ function MovimientoFilters({ filtros, actualizarFiltro }: Props) {
                 type="date"
                 aria-label="Fecha final"
                 value={filtros.fechaFin}
+                disabled={filtros.todosLosMeses}
                 onChange={(e) =>
                     actualizarFiltro("fechaFin", e.target.value)
                 }
             />
+
+            <label className="movement-period-toggle">
+                <input
+                    type="checkbox"
+                    checked={filtros.todosLosMeses}
+                    onChange={(e) =>
+                        actualizarFiltro("todosLosMeses", e.target.checked)
+                    }
+                />
+                <span
+                    className="movement-period-toggle-track"
+                    aria-hidden="true"
+                />
+                <span>Todos los meses</span>
+            </label>
 
             <input
                 type="search"
@@ -52,7 +82,20 @@ function MovimientoFilters({ filtros, actualizarFiltro }: Props) {
                     actualizarFiltro("busqueda", e.target.value)
                 }
             />
-        </div>
+
+            <div className="movement-filter-actions">
+                <button className="button button-primary" type="submit">
+                    Filtrar
+                </button>
+                <button
+                    className="button button-secondary"
+                    type="button"
+                    onClick={limpiarFiltros}
+                >
+                    Limpiar
+                </button>
+            </div>
+        </form>
     );
 }
 

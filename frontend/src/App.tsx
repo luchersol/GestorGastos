@@ -7,7 +7,7 @@ import MovimientosPage from "./features/movimientos/pages/MovimientosPage";
 import EstadisticasPage from "./features/estadisticas/pages/EstadisticasPage";
 import CategoriasPage from "./features/categorias/pages/CategoriasPage";
 import ImportacionExportacionPage from "./features/importacion-exportacion/pages/ImportacionExportacionPage";
-import BackupPage from "./features/backups/pages/BackupPage";
+import BackupPage from "./features/backups/pages/BackupsPage";
 
 function App() {
     return (

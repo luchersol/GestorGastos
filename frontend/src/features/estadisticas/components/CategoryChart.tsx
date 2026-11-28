@@ -8,14 +8,10 @@ import {
     Legend
 } from "recharts";
 
-export interface DatoCategoria {
-    nombre: string;
-    importe: number;
-    color: string;
-}
+import type { GastoPorCategoria } from "../services/estadisticasService";
 
 interface Props {
-    datos: DatoCategoria[];
+    datos: GastoPorCategoria[];
 }
 
 function CategoryChart({ datos }: Props) {
@@ -39,13 +35,13 @@ function CategoryChart({ datos }: Props) {
                                 cy="50%"
                                 outerRadius={100}
                                 label={({ name, percent }) =>
-                                    `${name}: ${(percent * 100).toFixed(1)}%`
+                                    `${name}: ${((percent ?? 0) * 100).toFixed(1)}%`
                                 }
                             >
                                 {datos.map((dato, index) => (
                                     <Cell
                                         key={`${dato.nombre}-${index}`}
-                                        fill={dato.color}
+                                        fill={dato.color ?? "#808080"}
                                     />
                                 ))}
                             </Pie>

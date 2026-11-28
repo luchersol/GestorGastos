@@ -9,6 +9,8 @@ import movimientoService from "../../movimientos/services/movimientoService";
 
 import type { Movimiento } from "../../../types/Movimiento";
 
+import "./ResumenPage.css";
+
 function ResumenPage() {
 
     const [movimientos, setMovimientos] = useState<Movimiento[]>([]);

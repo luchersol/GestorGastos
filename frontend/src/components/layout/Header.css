@@ -1,0 +1,36 @@
+.app-header {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.header-date {
+    color: var(--color-secondary);
+    font-size: 13px;
+    text-transform: capitalize;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-secondary);
+    font-size: 12px;
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-income);
+}
+
+@media (max-width: 650px) {
+    .app-header {
+        padding: 0 16px;
+    }
+}

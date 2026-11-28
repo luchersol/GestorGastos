@@ -1,0 +1,104 @@
+.page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-heading h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+}
+
+.page-heading p {
+    margin: 0;
+    color: var(--color-secondary);
+    font-size: 14px;
+}
+
+.content-card {
+    min-width: 0;
+    padding: 24px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.content-card h2 {
+    margin: 0 0 16px;
+    font-size: 17px;
+}
+
+.empty-message {
+    padding: 32px 12px;
+    color: var(--color-secondary);
+    text-align: center;
+    font-size: 14px;
+}
+
+.error-message {
+    padding: 24px;
+    color: var(--color-expense);
+    text-align: center;
+}
+
+.form-error {
+    color: #dc2626;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.button {
+    border: 0;
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.button-primary {
+    background: var(--color-primary);
+    color: white;
+}
+
+.button-income {
+    background: var(--color-income-light);
+    color: var(--color-income);
+}
+
+.button-expense {
+    background: var(--color-expense-light);
+    color: var(--color-expense);
+}
+
+.button-secondary {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+
+.button-danger {
+    background: var(--color-expense-light);
+    color: var(--color-expense);
+}
+
+.income-text {
+    color: var(--color-income);
+}
+
+.expense-text {
+    color: var(--color-expense);
+}
+
+@media (max-width: 650px) {
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

@@ -9,6 +9,8 @@ import {
     DatabaseBackup 
 } from "lucide-react";
 
+import "./Sidebar.css";
+
 const navigation = [
     {
         label: "Resumen",

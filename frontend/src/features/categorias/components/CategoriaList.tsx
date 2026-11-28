@@ -1,4 +1,3 @@
-
 import type { Categoria } from "../../../types/Categoria";
 
 interface Props {

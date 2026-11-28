@@ -18,6 +18,8 @@ import CSVCard from "../components/CSVCard";
 
 import type { TipoMovimiento } from "../../../types/Movimiento";
 
+import "./ImportacionExportacionPage.css";
+
 type TipoCSV = TipoMovimiento | "CATEGORIA" | "MOVIMIENTOS";
 
 type OperacionCSV = {

@@ -21,7 +21,12 @@ interface Props {
 function BalanceChart({ datos }: Props) {
     return (
         <section className="content-card chart-card">
-            <h2>Evolución del balance</h2>
+            <h2>Evolución del balance acumulado</h2>
+            <p className="chart-description">
+                Cada punto suma los ingresos menos los gastos de todos los
+                meses hasta ese momento. Sube cuando ahorras y baja cuando
+                gastas más de lo que ingresas.
+            </p>
 
             {datos.length === 0 ? (
                 <p className="empty-message">

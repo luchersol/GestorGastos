@@ -1,4 +1,6 @@
 
+import "./Header.css";
+
 function Header() {
     const fecha = new Intl.DateTimeFormat("es-ES", {
         weekday: "long",

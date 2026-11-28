@@ -9,8 +9,9 @@ import backupService from "../services/backupService";
 
 import BackupActions from "../components/BackupActions";
 import BackupList from "../components/BackupList";
+import ConfirmDialog from "../../../components/common/ConfirmDialog";
 
-import "./BackupPage.css";
+import "./BackupsPage.css";
 
 function BackupPage() {
 
@@ -21,6 +22,7 @@ function BackupPage() {
 
     const [validando, setValidando] = useState<string | null>(null);
     const [eliminando, setEliminando] = useState<string | null>(null);
+    const [backupAEliminar, setBackupAEliminar] = useState<string | null>(null);
 
     const [error, setError] = useState<string | null>(null);
     const [mensaje, setMensaje] = useState<string | null>(null);
@@ -134,15 +136,10 @@ function BackupPage() {
 
     // ELIMINAR BACKUP
 
-    const eliminarBackup = async (nombre: string) => {
-
-        const confirmar = window.confirm(
-            `¿Estás seguro de que deseas eliminar la copia ${nombre}?`
-        );
-
-        if (!confirmar) {
-            return;
-        }
+    const eliminarBackup = async () => {
+        if (!backupAEliminar) return;
+        const nombre = backupAEliminar;
+        setBackupAEliminar(null);
 
         setEliminando(nombre);
         setError(null);
@@ -269,7 +266,7 @@ function BackupPage() {
                     <BackupList
                         backups={backups}
                         onValidar={comprobarIntegridad}
-                        onEliminar={eliminarBackup}
+                        onEliminar={setBackupAEliminar}
                         validando={validando}
                         eliminando={eliminando}
                     />
@@ -277,6 +274,19 @@ function BackupPage() {
                 )}
 
             </section>
+
+            <ConfirmDialog
+                open={backupAEliminar !== null}
+                title="Eliminar copia de seguridad"
+                message={
+                    backupAEliminar
+                        ? `¿Estás seguro de que deseas eliminar la copia ${backupAEliminar}?`
+                        : ""
+                }
+                confirmLabel="Eliminar"
+                onCancel={() => setBackupAEliminar(null)}
+                onConfirm={() => void eliminarBackup()}
+            />
 
         </main>
     );

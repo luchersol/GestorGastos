@@ -8,6 +8,8 @@ import type { Categoria } from "../../../types/Categoria";
 import movimientoService from "../services/movimientoService";
 import categoriaService from "../../categorias/services/categoriaService";
 
+import "./MovimientoForm.css";
+
 interface MovimientoFormProps {
     tipo: TipoMovimiento;
     movimiento: Movimiento | null;

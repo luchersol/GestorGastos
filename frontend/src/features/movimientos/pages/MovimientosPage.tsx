@@ -6,24 +6,36 @@ import movimientoService from "../services/movimientoService";
 import MovimientoFilters from "../components/MovimientoFilters";
 import MovimientoList from "../components/MovimientoList";
 import MovimientoForm from "../components/MovimientoForm";
-
-import gastoService from "../services/gastoService";
-import ingresoService from "../services/ingresoService";
-import descargaService from "../../../services/descargaService";
+import ConfirmDialog from "../../../components/common/ConfirmDialog";
 
 import type {
     TipoMovimiento,
     Movimiento
 } from "../../../types/Movimiento";
 
+import "./MovimientosPage.css";
+
+function formatearMes(mes: string) {
+    return new Intl.DateTimeFormat("es-ES", {
+        month: "long",
+        year: "numeric"
+    }).format(new Date(`${mes}-01T12:00:00`));
+}
+
 function MovimientosPage() {
 
     const {
-        movimientos,
+        movimientosFiltrados,
         filtros,
+        mesSeleccionado,
+        mostrarPaginacionMensual,
+        mesActual,
         cargando,
         error,
         actualizarFiltro,
+        aplicarFiltros,
+        limpiarFiltros,
+        moverMes,
         recargar
     } = useMovimientos();
 
@@ -31,6 +43,8 @@ function MovimientosPage() {
         useState<TipoMovimiento | null>(null);
 
     const [movimientoEditar, setMovimientoEditar] =
+        useState<Movimiento | null>(null);
+    const [movimientoAEliminar, setMovimientoAEliminar] =
         useState<Movimiento | null>(null);
 
     // Abrir formulario para crear
@@ -45,12 +59,10 @@ function MovimientosPage() {
         setTipoFormulario(movimiento.tipo);
     }
 
-    async function eliminarMovimiento(movimiento: Movimiento) {
-        const confirmado = window.confirm(
-            `¿Estás seguro de que quieres eliminar el movimiento "${movimiento.concepto}"?`
-        );
-
-        if (!confirmado) return;
+    async function eliminarMovimiento() {
+        if (!movimientoAEliminar) return;
+        const movimiento = movimientoAEliminar;
+        setMovimientoAEliminar(null);
 
         try {
             await movimientoService.eliminar(
@@ -111,24 +123,50 @@ function MovimientosPage() {
 
                 <div className="movement-toolbar">
                     <div>
-                        <h2>Todos los movimientos</h2>
+                        <h2>Movimientos</h2>
                         <p>
-                            {movimientos.length} movimientos encontrados
+                            {movimientosFiltrados.length} movimientos
+                            encontrados
                         </p>
                     </div>
+
+                    {mostrarPaginacionMensual && (
+                        <div className="movement-month-pagination">
+                            <button
+                                type="button"
+                                className="button button-secondary"
+                                aria-label="Mostrar mes anterior"
+                                onClick={() => moverMes(-1)}
+                            >
+                                ‹
+                            </button>
+                            <span>{formatearMes(mesSeleccionado)}</span>
+                            <button
+                                type="button"
+                                className="button button-secondary"
+                                aria-label="Mostrar mes siguiente"
+                                disabled={mesSeleccionado >= mesActual}
+                                onClick={() => moverMes(1)}
+                            >
+                                ›
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 <MovimientoFilters
                     filtros={filtros}
                     actualizarFiltro={actualizarFiltro}
+                    aplicarFiltros={aplicarFiltros}
+                    limpiarFiltros={limpiarFiltros}
                 />
 
                 <MovimientoList
-                    movimientos={movimientos}
+                    movimientos={movimientosFiltrados}
                     cargando={cargando}
                     error={error}
                     onEditar={editarMovimiento}
-                    onEliminar={eliminarMovimiento}
+                    onEliminar={setMovimientoAEliminar}
                 />
 
             </div>
@@ -141,6 +179,19 @@ function MovimientosPage() {
                     onGuardado={finalizarGuardado}
                 />
             )}
+
+            <ConfirmDialog
+                open={movimientoAEliminar !== null}
+                title="Eliminar movimiento"
+                message={
+                    movimientoAEliminar
+                        ? `¿Estás seguro de que quieres eliminar el movimiento "${movimientoAEliminar.concepto}"?`
+                        : ""
+                }
+                confirmLabel="Eliminar"
+                onCancel={() => setMovimientoAEliminar(null)}
+                onConfirm={() => void eliminarMovimiento()}
+            />
 
         </section>
     );

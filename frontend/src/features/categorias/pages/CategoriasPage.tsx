@@ -6,6 +6,9 @@ import categoriaService from "../services/categoriaService";
 
 import CategoriaList from "../components/CategoriaList";
 import CategoriaForm from "../components/CategoriaForm";
+import ConfirmDialog from "../../../components/common/ConfirmDialog";
+
+import "./CategoriasPage.css";
 
 function CategoriasPage() {
 
@@ -15,6 +18,8 @@ function CategoriasPage() {
         useState<Categoria | null>(null);
 
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [categoriaAEliminarId, setCategoriaAEliminarId] =
+        useState<number | null>(null);
 
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
@@ -77,13 +82,10 @@ function CategoriasPage() {
     };
 
     // Eliminar categoría
-    const eliminarCategoria = async (id: number) => {
-
-        const confirmar = window.confirm(
-            "¿Quieres eliminar esta categoría?"
-        );
-
-        if (!confirmar) return;
+    const eliminarCategoria = async () => {
+        if (categoriaAEliminarId === null) return;
+        const id = categoriaAEliminarId;
+        setCategoriaAEliminarId(null);
 
         try {
             await categoriaService.eliminar(id);
@@ -143,11 +145,20 @@ function CategoriasPage() {
                     <CategoriaList
                         categorias={categorias}
                         onEditar={abrirFormulario}
-                        onEliminar={eliminarCategoria}
+                        onEliminar={setCategoriaAEliminarId}
                     />
                 )}
 
             </section>
+
+            <ConfirmDialog
+                open={categoriaAEliminarId !== null}
+                title="Eliminar categoría"
+                message="¿Quieres eliminar esta categoría?"
+                confirmLabel="Eliminar"
+                onCancel={() => setCategoriaAEliminarId(null)}
+                onConfirm={() => void eliminarCategoria()}
+            />
 
         </section>
     );
