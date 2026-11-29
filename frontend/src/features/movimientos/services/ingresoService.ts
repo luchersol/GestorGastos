@@ -19,7 +19,7 @@ const ingresoService = {
     },
 
     async actualizar(id: number, ingreso: Partial<Ingreso>): Promise<Ingreso> {
-        const respuesta = await api.put<Ingreso>(`/ingresos/${id}`, ingreso);
+        const respuesta = await api.put<Ingreso>(`/ingresos/${id}/dto`, ingreso);
         return respuesta.data;
     },
 

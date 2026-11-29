@@ -7,4 +7,5 @@ export interface Categoria {
     color: string;
     tipo: TipoMovimiento;
     activa: boolean;
+    limiteMensual: number | null;
 }

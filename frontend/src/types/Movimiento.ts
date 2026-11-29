@@ -10,5 +10,6 @@ export interface Movimiento {
     tipo: TipoMovimiento;
     categoriaId: number;
     categoria?: Categoria;
+    categoriaNombre?: string;
     observaciones?: string;
 }

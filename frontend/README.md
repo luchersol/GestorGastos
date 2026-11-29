@@ -44,6 +44,19 @@ export default defineConfig([
 
 ```
 
+## Aplicacion de escritorio (Electron)
+
+La aplicacion de escritorio empaqueta la interfaz, el backend Spring Boot y un runtime Java 21 generado con `jlink`. No requiere Rust ni Visual Studio Build Tools.
+
+Requisitos para desarrollar y empaquetar: Node.js, JDK 21 (incluyendo `jlink`) y el wrapper Maven incluido en `backend`.
+
+- `npm run desktop:dev`: prepara el backend/runtime y abre Electron con Vite.
+- `npm run desktop:build`: genera el instalador Windows NSIS en `release`.
+
+El desarrollo web normal mantiene la configuracion de la raiz (`.env`). Electron inicia Spring con el perfil `electron` y crea `.env.electron` dentro del directorio de datos de GestorGastos en el primer inicio; edita ese archivo para cambiar `APP_DATA_DIR`. La plantilla esta en la raiz como `.env.electron.example`. La base de datos y las copias de seguridad de escritorio se guardan bajo `APP_DATA_DIR`.
+
+El backend de escritorio solo escucha en `127.0.0.1:8080`. El JAR y el runtime Java se generan localmente en `resources` y no se versionan.
+
 You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
 
 ```js

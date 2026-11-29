@@ -12,6 +12,7 @@ import BalanceChart, {
 } from "../components/BalanceChart";
 import DailyBalanceChart from "../components/DailyBalanceChart";
 import GastosResumenCard from "../components/GastosResumenCard";
+import PresupuestosCategoriasCard from "../components/PresupuestosCategoriasCard";
 
 import estadisticasService, {
     type BalanceDiario,
@@ -22,6 +23,11 @@ import estadisticasService, {
 import "./EstadisticasPage.css";
 
 type SeccionEstadisticas = "resumen" | "gastos" | "balance" | "todas";
+
+function obtenerMesActual() {
+    const ahora = new Date();
+    return `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}`;
+}
 
 function EstadisticasPage() {
 
@@ -49,6 +55,8 @@ function EstadisticasPage() {
     const [seccionActiva, setSeccionActiva] =
         useState<SeccionEstadisticas>("resumen");
     const [indiceCarrusel, setIndiceCarrusel] = useState(0);
+    const [mesPresupuesto, setMesPresupuesto] =
+        useState(obtenerMesActual);
 
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
@@ -99,6 +107,11 @@ function EstadisticasPage() {
                 key="gastos-categoria"
                 datos={gastosPorCategoria}
             />,
+            <PresupuestosCategoriasCard
+                key="presupuestos-categoria"
+                mes={mesPresupuesto}
+                onCambiarMes={setMesPresupuesto}
+            />,
             <GastosResumenCard
                 key="resumen-gastos"
                 datos={resumenGastos}
@@ -130,6 +143,11 @@ function EstadisticasPage() {
             <DailyBalanceChart
                 key="balance-diario"
                 datos={evolucionDiariaBalance}
+            />,
+            <PresupuestosCategoriasCard
+                key="presupuestos-categoria"
+                mes={mesPresupuesto}
+                onCambiarMes={setMesPresupuesto}
             />,
             <GastosResumenCard
                 key="resumen-gastos"

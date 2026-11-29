@@ -32,16 +32,10 @@ public class IngresoController extends BaseControllerDTO<IngresoService, Ingreso
 
     @Override
     protected Ingreso convertirToUpdate(Long id, MovimientoDTO dto) {
-        Ingreso ingreso = service.obtenerPorId(id);
+        Ingreso ingreso = dto.toIngreso();
         Categoria categoria = categoriaService.obtenerPorId(dto.getCategoriaId());
-
-        ingreso.setConcepto(dto.getConcepto());
-        ingreso.setImporte(dto.getImporte());
-        ingreso.setFecha(dto.getFecha());
-        ingreso.setDescripcion(dto.getDescripcion());
         ingreso.setCategoria(categoria);
-
-        return service.actualizar(id, ingreso);
+        return ingreso;
     }
     
 }

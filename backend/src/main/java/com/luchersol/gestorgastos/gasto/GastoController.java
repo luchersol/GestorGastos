@@ -35,15 +35,9 @@ public class GastoController extends BaseControllerDTO<GastoService, Gasto, Movi
 
     @Override
     protected Gasto convertirToUpdate(Long id, MovimientoDTO dto) {
-        Gasto gasto = service.obtenerPorId(id);
+        Gasto gasto = dto.toGasto();
         Categoria categoria = categoriaService.obtenerPorId(dto.getCategoriaId());
-
-        gasto.setConcepto(dto.getConcepto());
-        gasto.setImporte(dto.getImporte());
-        gasto.setFecha(dto.getFecha());
-        gasto.setDescripcion(dto.getDescripcion());
         gasto.setCategoria(categoria);
-
-        return service.actualizar(id, gasto);
+        return gasto;
     }
 }

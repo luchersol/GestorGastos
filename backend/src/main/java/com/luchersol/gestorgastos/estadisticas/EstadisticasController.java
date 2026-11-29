@@ -1,8 +1,11 @@
 package com.luchersol.gestorgastos.estadisticas;
 
+import java.time.YearMonth;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,8 +24,21 @@ public class EstadisticasController {
         return service.obtenerEstadisticas();
     }
 
+    @GetMapping("/resumen")
+    public ResumenFinancieroDTO obtenerResumenFinanciero() {
+        return service.obtenerResumenFinanciero();
+    }
+
     @GetMapping("/gastos-por-categoria")
     public List<GastoPorCategoriaDTO> obtenerGastosPorCategoria() {
         return service.obtenerGastosPorCategoria();
+    }
+
+    @GetMapping("/presupuestos")
+    public List<PresupuestoCategoriaDTO> obtenerPresupuestosPorMes(
+        @RequestParam("mes")
+        @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes
+    ) {
+        return service.obtenerPresupuestosPorMes(mes);
     }
 }

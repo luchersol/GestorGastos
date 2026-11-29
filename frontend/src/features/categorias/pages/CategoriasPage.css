@@ -3,6 +3,13 @@
     flex-direction: column;
 }
 
+.category-list-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
 .category-item {
     display: flex;
     align-items: center;
@@ -54,9 +61,15 @@
     gap: 8px;
 }
 
-.form-field label {
+.form-field label,
+.form-field-label {
     font-size: 13px;
     font-weight: 600;
+}
+
+.form-field-hint {
+    color: var(--color-secondary);
+    font-size: 12px;
 }
 
 .form-field input:not([type="color"]),
@@ -103,5 +116,6 @@
 
     .category-actions {
         width: 100%;
+        flex-wrap: wrap;
     }
 }

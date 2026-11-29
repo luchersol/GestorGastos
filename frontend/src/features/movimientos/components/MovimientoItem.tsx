@@ -3,8 +3,8 @@ import type { Movimiento } from "../../../types/Movimiento";
 
 interface Props {
     movimiento: Movimiento;
-    onEditar: () => void;
-    onEliminar: () => void;
+    onEditar?: () => void;
+    onEliminar?: () => void;
 }
 
 function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
@@ -36,7 +36,9 @@ function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
                 <div>
                     <strong>{movimiento.concepto}</strong>
                     <span>
-                        {movimiento.categoria?.nombre ?? "Sin categoría"}
+                        {movimiento.categoriaNombre ??
+                            movimiento.categoria?.nombre ??
+                            "Sin categoría"}
                     </span>
                 </div>
 
@@ -50,22 +52,26 @@ function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
                 {esIngreso ? "+" : "−"}{importe}
             </strong>
 
-            <button
-                type="button"
-                className="button button-secondary"
-                onClick={onEditar}
-                title="Editar movimiento"
-            >
-                Editar
-            </button>
+            {onEditar && (
+                <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={onEditar}
+                    title="Editar movimiento"
+                >
+                    Editar
+                </button>
+            )}
 
-            <button
-                type="button"
-                className="button button-danger"
-                onClick={onEliminar}
-            >
-                Eliminar
-            </button>
+            {onEliminar && (
+                <button
+                    type="button"
+                    className="button button-danger"
+                    onClick={onEliminar}
+                >
+                    Eliminar
+                </button>
+            )}
 
         </article>
     );

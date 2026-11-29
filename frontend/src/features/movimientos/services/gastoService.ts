@@ -19,7 +19,7 @@ const gastoService = {
     },
 
     async actualizar(id: number, gasto: Partial<Gasto>): Promise<Gasto> {
-        const respuesta = await api.put<Gasto>(`/gastos/${id}`, gasto);
+        const respuesta = await api.put<Gasto>(`/gastos/${id}/dto`, gasto);
         return respuesta.data;
     },
 

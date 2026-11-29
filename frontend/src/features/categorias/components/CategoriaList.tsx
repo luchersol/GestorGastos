@@ -4,12 +4,16 @@ interface Props {
     categorias: Categoria[];
     onEditar: (categoria: Categoria) => void;
     onEliminar: (id: number) => void;
+    onCambiarActiva: (categoria: Categoria) => void;
+    categoriaCambiandoActivaId: number | null;
 }
 
 function CategoriaList({
     categorias,
     onEditar,
-    onEliminar
+    onEliminar,
+    onCambiarActiva,
+    categoriaCambiandoActivaId
 }: Props) {
     if (categorias.length === 0) {
         return (
@@ -51,6 +55,19 @@ function CategoriaList({
                             onClick={() => onEditar(categoria)}
                         >
                             Editar
+                        </button>
+
+                        <button
+                            type="button"
+                            className="button button-secondary"
+                            onClick={() => onCambiarActiva(categoria)}
+                            disabled={categoriaCambiandoActivaId === categoria.id}
+                        >
+                            {categoriaCambiandoActivaId === categoria.id
+                                ? "Actualizando..."
+                                : categoria.activa
+                                    ? "Archivar"
+                                    : "Restaurar"}
                         </button>
 
                         <button

@@ -12,8 +12,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.luchersol.gestorgastos.categoria.TipoMovimiento;
 
 @Service
 @Transactional(readOnly = true)
@@ -85,6 +89,46 @@ public class EstadisticasService {
         }
 
         return resultado;
+    }
+
+    public List<PresupuestoCategoriaDTO> obtenerPresupuestosPorMes(
+        YearMonth mes
+    ) {
+        return repository.obtenerPresupuestosPorMes(
+            mes.atDay(1),
+            mes.plusMonths(1).atDay(1),
+            TipoMovimiento.GASTO
+        );
+    }
+
+    public ResumenFinancieroDTO obtenerResumenFinanciero() {
+        BigDecimal totalIngresos = repository.obtenerTotalIngresos();
+        BigDecimal totalGastos = repository.obtenerTotalGastos();
+        Pageable limite = PageRequest.of(0, 5);
+        List<MovimientoResumenDTO> movimientosRecientes = new ArrayList<>(
+            repository.obtenerUltimosGastos(limite)
+        );
+        movimientosRecientes.addAll(
+            repository.obtenerUltimosIngresos(limite)
+        );
+
+        List<MovimientoResumenDTO> ultimosMovimientos =
+            movimientosRecientes.stream()
+                .sorted(
+                    Comparator
+                        .comparing(MovimientoResumenDTO::fecha)
+                        .thenComparing(MovimientoResumenDTO::id)
+                        .reversed()
+                )
+                .limit(5)
+                .toList();
+
+        return new ResumenFinancieroDTO(
+            totalIngresos,
+            totalGastos,
+            totalIngresos.subtract(totalGastos),
+            ultimosMovimientos
+        );
     }
 
     private List<ComparacionMensualDTO> obtenerComparacionMensual(

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { Categoria } from "../../../types/Categoria";
 import type { TipoMovimiento } from "../../../types/Movimiento";
 
@@ -14,15 +14,16 @@ function CategoriaForm({
     onGuardar,
     onCancelar
 }: CategoriaFormProps) {
-    const [nombre, setNombre] = useState("");
-    const [color, setColor] = useState("#5369D8");
-    const [tipo, setTipo] = useState<TipoMovimiento>("GASTO");
-
-    useEffect(() => {
-        setNombre(categoria?.nombre ?? "");
-        setColor(categoria?.color ?? "#5369D8");
-        setTipo(categoria?.tipo ?? "GASTO");
-    }, [categoria]);
+    const [nombre, setNombre] = useState(categoria?.nombre ?? "");
+    const [color, setColor] = useState(categoria?.color ?? "#5369D8");
+    const [tipo, setTipo] = useState<TipoMovimiento>(
+        categoria?.tipo ?? "GASTO"
+    );
+    const [limiteMensual, setLimiteMensual] = useState(
+        categoria?.limiteMensual == null
+            ? ""
+            : String(categoria.limiteMensual)
+    );
 
     const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -30,7 +31,13 @@ function CategoriaForm({
         const datos: Omit<Categoria, "id"> = {
             nombre,
             color,
-            tipo
+            tipo,
+            descripcion: categoria?.descripcion ?? "",
+            activa: categoria?.activa ?? true,
+            limiteMensual:
+                tipo === "GASTO" && limiteMensual !== ""
+                    ? Number(limiteMensual)
+                    : null
         };
 
         onGuardar(datos);
@@ -54,21 +61,49 @@ function CategoriaForm({
                 />
             </div>
 
-            <div className="form-field">
-                <label htmlFor="categoria-tipo">
-                    Tipo
-                </label>
+            {tipo === "GASTO" && (
+                <div className="form-field">
+                    <label htmlFor="categoria-limite-mensual">
+                        Límite mensual de gasto
+                    </label>
+                    <input
+                        id="categoria-limite-mensual"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={limiteMensual}
+                        onChange={(event) =>
+                            setLimiteMensual(event.target.value)
+                        }
+                        placeholder="Sin límite"
+                    />
+                    <small className="form-field-hint">
+                        Déjalo vacío si no quieres establecer un límite.
+                    </small>
+                </div>
+            )}
 
-                <select
-                    id="categoria-tipo"
-                    value={tipo}
-                    onChange={(e) =>
-                        setTipo(e.target.value as TipoMovimiento)
-                    }
-                >
-                    <option value="GASTO">Gasto</option>
-                    <option value="INGRESO">Ingreso</option>
-                </select>
+            <div className="form-field">
+                {categoria ? (
+                    <>
+                        <span className="form-field-label">Tipo</span>
+                        <p>{tipo === "GASTO" ? "Gasto" : "Ingreso"}</p>
+                    </>
+                ) : (
+                    <>
+                        <label htmlFor="categoria-tipo">Tipo</label>
+                        <select
+                            id="categoria-tipo"
+                            value={tipo}
+                            onChange={(e) =>
+                                setTipo(e.target.value as TipoMovimiento)
+                            }
+                        >
+                            <option value="GASTO">Gasto</option>
+                            <option value="INGRESO">Ingreso</option>
+                        </select>
+                    </>
+                )}
             </div>
 
             <div className="form-field">

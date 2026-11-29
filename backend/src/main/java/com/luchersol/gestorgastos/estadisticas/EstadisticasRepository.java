@@ -1,13 +1,54 @@
 package com.luchersol.gestorgastos.estadisticas;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
+import com.luchersol.gestorgastos.categoria.TipoMovimiento;
 import com.luchersol.gestorgastos.gasto.Gasto;
 
 public interface EstadisticasRepository extends Repository<Gasto, Long> {
+
+    @Query("SELECT COALESCE(SUM(i.importe), 0) FROM Ingreso i")
+    BigDecimal obtenerTotalIngresos();
+
+    @Query("SELECT COALESCE(SUM(g.importe), 0) FROM Gasto g")
+    BigDecimal obtenerTotalGastos();
+
+    @Query("""
+        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoResumenDTO(
+            g.id,
+            g.concepto,
+            g.importe,
+            g.fecha,
+            g.categoria.id,
+            g.categoria.nombre,
+            'GASTO'
+        )
+        FROM Gasto g
+        ORDER BY g.fecha DESC, g.id DESC
+        """)
+    List<MovimientoResumenDTO> obtenerUltimosGastos(Pageable pageable);
+
+    @Query("""
+        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoResumenDTO(
+            i.id,
+            i.concepto,
+            i.importe,
+            i.fecha,
+            i.categoria.id,
+            i.categoria.nombre,
+            'INGRESO'
+        )
+        FROM Ingreso i
+        ORDER BY i.fecha DESC, i.id DESC
+        """)
+    List<MovimientoResumenDTO> obtenerUltimosIngresos(Pageable pageable);
 
     @Query("""
         SELECT new com.luchersol.gestorgastos.estadisticas.GastoPorCategoriaDTO(
@@ -21,6 +62,30 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
         ORDER BY c.nombre
         """)
     List<GastoPorCategoriaDTO> obtenerGastosPorCategoria();
+
+    @Query("""
+        SELECT new com.luchersol.gestorgastos.estadisticas.PresupuestoCategoriaDTO(
+            c.id,
+            c.nombre,
+            c.color,
+            c.limiteMensual,
+            COALESCE(SUM(g.importe), 0)
+        )
+        FROM Categoria c
+        LEFT JOIN Gasto g
+            ON g.categoria = c
+            AND g.fecha >= :fechaInicio
+            AND g.fecha < :fechaFin
+        WHERE c.tipo = :tipo
+            AND c.limiteMensual IS NOT NULL
+        GROUP BY c.id, c.nombre, c.color, c.limiteMensual
+        ORDER BY c.nombre
+        """)
+    List<PresupuestoCategoriaDTO> obtenerPresupuestosPorMes(
+        @Param("fechaInicio") LocalDate fechaInicio,
+        @Param("fechaFin") LocalDate fechaFin,
+        @Param("tipo") TipoMovimiento tipo
+    );
 
     @Query("""
         SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoEstadisticoDTO(

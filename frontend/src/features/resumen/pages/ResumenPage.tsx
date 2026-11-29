@@ -5,28 +5,33 @@ import BalanceCard from "../components/BalanceCard";
 import IncomeExpenseCards from "../components/IncomeExpenseCards";
 import RecentMovements from "../components/RecentMovements";
 
-import movimientoService from "../../movimientos/services/movimientoService";
-
-import type { Movimiento } from "../../../types/Movimiento";
+import estadisticasService, {
+    type ResumenFinanciero
+} from "../../estadisticas/services/estadisticasService";
 
 import "./ResumenPage.css";
 
 function ResumenPage() {
 
-    const [movimientos, setMovimientos] = useState<Movimiento[]>([]);
+    const [resumen, setResumen] = useState<ResumenFinanciero>({
+        totalIngresos: 0,
+        totalGastos: 0,
+        balance: 0,
+        movimientosRecientes: []
+    });
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
 
-        async function cargarMovimientos() {
+        async function cargarResumen() {
             try {
                 setCargando(true);
                 setError("");
 
-                const datos = await movimientoService.obtenerTodos();
-
-                setMovimientos(datos);
+                const datos =
+                    await estadisticasService.obtenerResumenFinanciero();
+                setResumen(datos);
 
             } catch (e) {
                 console.error("Error al cargar el resumen:", e);
@@ -36,19 +41,9 @@ function ResumenPage() {
             }
         }
 
-        cargarMovimientos();
+        cargarResumen();
 
     }, []);
-
-    const ingresos = movimientos
-        .filter(movimiento => movimiento.tipo === "INGRESO")
-        .reduce((total, movimiento) => total + movimiento.importe, 0);
-
-    const gastos = movimientos
-        .filter(movimiento => movimiento.tipo === "GASTO")
-        .reduce((total, movimiento) => total + movimiento.importe, 0);
-
-    const balance = ingresos - gastos;
 
     if (cargando) {
         return (
@@ -92,16 +87,16 @@ function ResumenPage() {
 
             <div className="summary-grid">
 
-                <BalanceCard balance={balance} />
+                <BalanceCard balance={resumen.balance} />
 
                 <IncomeExpenseCards
-                    ingresos={ingresos}
-                    gastos={gastos}
+                    ingresos={resumen.totalIngresos}
+                    gastos={resumen.totalGastos}
                 />
 
             </div>
 
-            <RecentMovements movimientos={movimientos} />
+            <RecentMovements movimientos={resumen.movimientosRecientes} />
 
         </section>
     );

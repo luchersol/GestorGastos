@@ -53,6 +53,15 @@ function MovimientoForm({
 
     const esGasto = tipo === "GASTO";
     const esEdicion = movimiento !== null;
+    const movimientoTieneCategoriaArchivada =
+        esEdicion &&
+        !cargandoCategorias &&
+        !errorCategorias &&
+        !categorias.some(
+            categoria =>
+                categoria.id === movimiento?.categoriaId &&
+                categoria.tipo === tipo
+        );
 
     // Cargar categorías disponibles
     useEffect(() => {
@@ -66,7 +75,7 @@ function MovimientoForm({
                 const datos = await categoriaService.obtenerTodos();
 
                 const disponibles = datos.filter(
-                    categoria => categoria.tipo === tipo
+                    categoria => categoria.tipo === tipo && categoria.activa
                 );
 
                 setCategorias(disponibles);
@@ -331,6 +340,13 @@ function MovimientoForm({
 
                             </select>
 
+                        )}
+
+                        {movimientoTieneCategoriaArchivada && (
+                            <p className="form-error">
+                                La categoría de este movimiento está archivada.
+                                Elige una categoría activa para actualizarlo.
+                            </p>
                         )}
 
                     </div>

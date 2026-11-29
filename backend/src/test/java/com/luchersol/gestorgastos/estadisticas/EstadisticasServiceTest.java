@@ -4,9 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.Pageable;
+
+import com.luchersol.gestorgastos.categoria.TipoMovimiento;
 
 class EstadisticasServiceTest {
 
@@ -93,12 +97,170 @@ class EstadisticasServiceTest {
         assertEquals("feb 2026", resultado.resumenGastos().mesMayorGasto());
     }
 
+    @Test
+    void calculaDisponibleYExcesoDelPresupuestoDelMes() {
+        EstadisticasRepository repository = crearRepositorio(
+            List.of(),
+            List.of(),
+            List.of(),
+            (inicio, fin, tipo) -> {
+                assertEquals(LocalDate.of(2026, 2, 1), inicio);
+                assertEquals(LocalDate.of(2026, 3, 1), fin);
+                assertEquals(TipoMovimiento.GASTO, tipo);
+                return List.of(
+                    new PresupuestoCategoriaDTO(
+                        1L,
+                        "Alimentación",
+                        "#123456",
+                        new BigDecimal("100.00"),
+                        new BigDecimal("65.00")
+                    ),
+                    new PresupuestoCategoriaDTO(
+                        2L,
+                        "Transporte",
+                        "#654321",
+                        new BigDecimal("50.00"),
+                        new BigDecimal("62.50")
+                    )
+                );
+            }
+        );
+
+        List<PresupuestoCategoriaDTO> resultado =
+            new EstadisticasService(repository).obtenerPresupuestosPorMes(
+                YearMonth.of(2026, 2)
+            );
+
+        assertEquals(new BigDecimal("35.00"), resultado.get(0).disponible());
+        assertEquals(BigDecimal.ZERO, resultado.get(0).excedido());
+        assertEquals(BigDecimal.ZERO, resultado.get(1).disponible());
+        assertEquals(new BigDecimal("12.50"), resultado.get(1).excedido());
+    }
+
+    @Test
+    void obtieneTotalesYLosCincoMovimientosMasRecientes() {
+        List<MovimientoResumenDTO> gastos = List.of(
+            movimiento(1L, "GASTO", LocalDate.of(2026, 2, 1)),
+            movimiento(3L, "GASTO", LocalDate.of(2026, 2, 3)),
+            movimiento(5L, "GASTO", LocalDate.of(2026, 2, 5))
+        );
+        List<MovimientoResumenDTO> ingresos = List.of(
+            movimiento(2L, "INGRESO", LocalDate.of(2026, 2, 2)),
+            movimiento(4L, "INGRESO", LocalDate.of(2026, 2, 4)),
+            movimiento(6L, "INGRESO", LocalDate.of(2026, 2, 6))
+        );
+        EstadisticasRepository repository = crearRepositorio(
+            List.of(),
+            List.of(),
+            List.of(),
+            (inicio, fin, tipo) -> List.of(),
+            new BigDecimal("250.00"),
+            new BigDecimal("100.00"),
+            gastos,
+            ingresos
+        );
+
+        ResumenFinancieroDTO resultado =
+            new EstadisticasService(repository).obtenerResumenFinanciero();
+
+        assertEquals(new BigDecimal("250.00"), resultado.totalIngresos());
+        assertEquals(new BigDecimal("100.00"), resultado.totalGastos());
+        assertEquals(new BigDecimal("150.00"), resultado.balance());
+        assertEquals(5, resultado.movimientosRecientes().size());
+        assertEquals(
+            List.of(6L, 5L, 4L, 3L, 2L),
+            resultado.movimientosRecientes().stream()
+                .map(MovimientoResumenDTO::id)
+                .toList()
+        );
+    }
+
+    private MovimientoResumenDTO movimiento(
+        Long id,
+        String tipo,
+        LocalDate fecha
+    ) {
+        return new MovimientoResumenDTO(
+            id,
+            "Movimiento " + id,
+            new BigDecimal("10.00"),
+            fecha,
+            1L,
+            "Categoría",
+            tipo
+        );
+    }
+
     private EstadisticasRepository crearRepositorio(
         List<GastoPorCategoriaDTO> categorias,
         List<MovimientoEstadisticoDTO> gastos,
         List<MovimientoEstadisticoDTO> ingresos
     ) {
+        return crearRepositorio(
+            categorias,
+            gastos,
+            ingresos,
+            (inicio, fin, tipo) -> List.of(),
+            BigDecimal.ZERO,
+            BigDecimal.ZERO,
+            List.of(),
+            List.of()
+        );
+    }
+
+    private EstadisticasRepository crearRepositorio(
+        List<GastoPorCategoriaDTO> categorias,
+        List<MovimientoEstadisticoDTO> gastos,
+        List<MovimientoEstadisticoDTO> ingresos,
+        ConsultaPresupuestos consultaPresupuestos
+    ) {
+        return crearRepositorio(
+            categorias,
+            gastos,
+            ingresos,
+            consultaPresupuestos,
+            BigDecimal.ZERO,
+            BigDecimal.ZERO,
+            List.of(),
+            List.of()
+        );
+    }
+
+    private EstadisticasRepository crearRepositorio(
+        List<GastoPorCategoriaDTO> categorias,
+        List<MovimientoEstadisticoDTO> gastos,
+        List<MovimientoEstadisticoDTO> ingresos,
+        ConsultaPresupuestos consultaPresupuestos,
+        BigDecimal totalIngresos,
+        BigDecimal totalGastos,
+        List<MovimientoResumenDTO> gastosRecientes,
+        List<MovimientoResumenDTO> ingresosRecientes
+    ) {
         return new EstadisticasRepository() {
+            @Override
+            public BigDecimal obtenerTotalIngresos() {
+                return totalIngresos;
+            }
+
+            @Override
+            public BigDecimal obtenerTotalGastos() {
+                return totalGastos;
+            }
+
+            @Override
+            public List<MovimientoResumenDTO> obtenerUltimosGastos(
+                Pageable pageable
+            ) {
+                return gastosRecientes;
+            }
+
+            @Override
+            public List<MovimientoResumenDTO> obtenerUltimosIngresos(
+                Pageable pageable
+            ) {
+                return ingresosRecientes;
+            }
+
             @Override
             public List<GastoPorCategoriaDTO> obtenerGastosPorCategoria() {
                 return categorias;
@@ -113,6 +275,24 @@ class EstadisticasServiceTest {
             public List<MovimientoEstadisticoDTO> obtenerMovimientosDeIngreso() {
                 return ingresos;
             }
+
+            @Override
+            public List<PresupuestoCategoriaDTO> obtenerPresupuestosPorMes(
+                LocalDate inicio,
+                LocalDate fin,
+                TipoMovimiento tipo
+            ) {
+                return consultaPresupuestos.obtener(inicio, fin, tipo);
+            }
         };
+    }
+
+    @FunctionalInterface
+    private interface ConsultaPresupuestos {
+        List<PresupuestoCategoriaDTO> obtener(
+            LocalDate inicio,
+            LocalDate fin,
+            TipoMovimiento tipo
+        );
     }
 }

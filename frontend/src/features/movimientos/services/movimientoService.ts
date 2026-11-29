@@ -31,10 +31,14 @@ const movimientoService = {
         const movimientos: Movimiento[] = [
             ...respuesta[0].map(gasto => ({
                 ...gasto,
+                categoriaId: gasto.categoria?.id ?? gasto.categoriaId,
+                observaciones: gasto.descripcion ?? gasto.observaciones,
                 tipo: "GASTO" as const
             })),
             ...respuesta[1].map(ingreso => ({
                 ...ingreso,
+                categoriaId: ingreso.categoria?.id ?? ingreso.categoriaId,
+                observaciones: ingreso.descripcion ?? ingreso.observaciones,
                 tipo: "INGRESO" as const
             }))
         ];
@@ -47,11 +51,13 @@ const movimientoService = {
     async crear(movimiento: MovimientoCrear): Promise<void> {
 
         const { tipo, ...datos } = movimiento;
+        const { observaciones, ...campos } = datos;
+        const datosDTO = { ...campos, descripcion: observaciones };
 
         if (tipo === "GASTO") {
-            await gastoService.crear(datos);
+            await gastoService.crear(datosDTO);
         } else {
-            await ingresoService.crear(datos);
+            await ingresoService.crear(datosDTO);
         }
     },
 
@@ -61,11 +67,13 @@ const movimientoService = {
     ): Promise<void> {
 
         const { tipo, ...datos } = movimiento;
+        const { observaciones, ...campos } = datos;
+        const datosDTO = { ...campos, descripcion: observaciones };
 
         if (tipo === "GASTO") {
-            await gastoService.actualizar(id, datos);
+            await gastoService.actualizar(id, datosDTO);
         } else {
-            await ingresoService.actualizar(id, datos);
+            await ingresoService.actualizar(id, datosDTO);
         }
     },
     

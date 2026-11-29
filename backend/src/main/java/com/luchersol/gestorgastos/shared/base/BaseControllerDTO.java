@@ -2,6 +2,7 @@ package com.luchersol.gestorgastos.shared.base;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -23,10 +24,13 @@ public abstract class BaseControllerDTO<
         return ResponseEntity.ok(service.guardar(entity));
     }
 
-    @PutMapping("/dto")
-    public ResponseEntity<Void> actualizarDTO(@RequestBody D dto) {
-
-        return ResponseEntity.ok().build();
+    @PutMapping("/{id}/dto")
+    public ResponseEntity<T> actualizarDTO(
+            @PathVariable Long id,
+            @RequestBody D dto) {
+        return ResponseEntity.ok(
+            service.actualizar(id, convertirToUpdate(id, dto))
+        );
     }
 
     protected abstract T convertirToSave(D dto);

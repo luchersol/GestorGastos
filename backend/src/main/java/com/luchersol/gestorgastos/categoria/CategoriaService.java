@@ -1,5 +1,6 @@
 package com.luchersol.gestorgastos.categoria;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -104,17 +105,40 @@ public class CategoriaService extends BaseService<CategoriaRepository, Categoria
                 .filter(c -> !c.getNombre().equalsIgnoreCase("Otros Ingresos"))
                 .toList();
 
+        categorias.forEach(this::validarLimiteMensual);
         return super.guardar(categorias);
     }
 
     @Override
     public Categoria guardar(Categoria entity) {
+        validarLimiteMensual(entity);
         String nombre = entity.getNombre();
         if(nombre.equalsIgnoreCase("Otros Gastos") 
             || nombre.equalsIgnoreCase("Otros Ingresos")) {
             return null;
         }
         return super.guardar(entity);
+    }
+
+    @Override
+    @Transactional
+    public Categoria actualizar(Long id, Categoria datos) {
+        validarLimiteMensual(datos);
+        return super.actualizar(id, datos);
+    }
+
+    private void validarLimiteMensual(Categoria categoria) {
+        BigDecimal limite = categoria.getLimiteMensual();
+        if (limite != null && limite.signum() < 0) {
+            throw new IllegalArgumentException(
+                "El límite mensual no puede ser negativo."
+            );
+        }
+        if (limite != null && categoria.getTipo() != TipoMovimiento.GASTO) {
+            throw new IllegalArgumentException(
+                "El límite mensual solo se puede asignar a categorías de gasto."
+            );
+        }
     }
 
 }

@@ -2,7 +2,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === "electron" ? "./" : "/",
   plugins: [react()],
   server: {
     host: "localhost",
@@ -10,9 +11,9 @@ export default defineConfig({
 
     proxy: {
       "/api": {
-        target: "http://localhost:8080",
+        target: "http://127.0.0.1:8080",
         changeOrigin: true
       }
     }
   }
-})
+}))

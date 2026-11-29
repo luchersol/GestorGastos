@@ -1,5 +1,7 @@
 package com.luchersol.gestorgastos.categoria;
 
+import java.math.BigDecimal;
+
 import com.luchersol.gestorgastos.shared.base.BaseEntity;
 
 import jakarta.persistence.Column;
@@ -30,6 +32,9 @@ public class Categoria extends BaseEntity {
     @Column(length = 7)
     private String color;
 
+    @Column(precision = 12, scale = 2)
+    private BigDecimal limiteMensual;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoMovimiento tipo;
@@ -44,6 +49,7 @@ public class Categoria extends BaseEntity {
             this.nombre = nuevoDato.nombre;
             this.descripcion = nuevoDato.descripcion;
             this.color = nuevoDato.color;
+            this.limiteMensual = nuevoDato.limiteMensual;
             // El tipo de una categoría debe ser inmodificable
             this.activa = nuevoDato.activa; 
         }

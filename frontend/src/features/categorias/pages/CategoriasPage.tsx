@@ -18,7 +18,10 @@ function CategoriasPage() {
         useState<Categoria | null>(null);
 
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
+    const [mostrarArchivadas, setMostrarArchivadas] = useState(false);
     const [categoriaAEliminarId, setCategoriaAEliminarId] =
+        useState<number | null>(null);
+    const [categoriaCambiandoActivaId, setCategoriaCambiandoActivaId] =
         useState<number | null>(null);
 
     const [cargando, setCargando] = useState(true);
@@ -98,6 +101,27 @@ function CategoriasPage() {
         }
     };
 
+    const cambiarActivaCategoria = async (categoria: Categoria) => {
+        try {
+            setError("");
+            setCategoriaCambiandoActivaId(categoria.id);
+            await categoriaService.actualizar(categoria.id, {
+                ...categoria,
+                activa: !categoria.activa
+            });
+            await cargarCategorias();
+        } catch (error) {
+            console.error("Error al cambiar el estado de la categoría:", error);
+            setError("No se ha podido actualizar el estado de la categoría.");
+        } finally {
+            setCategoriaCambiandoActivaId(null);
+        }
+    };
+
+    const categoriasVisibles = categorias.filter(categoria =>
+        mostrarArchivadas ? !categoria.activa : categoria.activa
+    );
+
     return (
         <section className="page">
 
@@ -125,6 +149,7 @@ function CategoriasPage() {
                     </h2>
 
                     <CategoriaForm
+                        key={categoriaEditar?.id ?? "nueva"}
                         categoria={categoriaEditar}
                         onGuardar={guardarCategoria}
                         onCancelar={cerrarFormulario}
@@ -135,7 +160,46 @@ function CategoriasPage() {
 
             <section className="content-card">
 
-                <h2>Tus categorías</h2>
+                <h2>
+                    {mostrarArchivadas
+                        ? "Categorías archivadas"
+                        : "Tus categorías"}
+                </h2>
+
+                <div
+                    className="category-list-tabs"
+                    role="group"
+                    aria-label="Filtrar categorías"
+                >
+                    <button
+                        type="button"
+                        className={`button ${
+                            mostrarArchivadas
+                                ? "button-secondary"
+                                : "button-primary"
+                        }`}
+                        aria-pressed={!mostrarArchivadas}
+                        onClick={() => setMostrarArchivadas(false)}
+                    >
+                        {`Activas (${categorias.filter(
+                            categoria => categoria.activa
+                        ).length})`}
+                    </button>
+                    <button
+                        type="button"
+                        className={`button ${
+                            mostrarArchivadas
+                                ? "button-primary"
+                                : "button-secondary"
+                        }`}
+                        aria-pressed={mostrarArchivadas}
+                        onClick={() => setMostrarArchivadas(true)}
+                    >
+                        {`Archivadas (${categorias.filter(
+                            categoria => !categoria.activa
+                        ).length})`}
+                    </button>
+                </div>
 
                 {cargando ? (
                     <p>Cargando categorías...</p>
@@ -143,9 +207,13 @@ function CategoriasPage() {
                     <p className="form-error">{error}</p>
                 ) : (
                     <CategoriaList
-                        categorias={categorias}
+                        categorias={categoriasVisibles}
                         onEditar={abrirFormulario}
                         onEliminar={setCategoriaAEliminarId}
+                        onCambiarActiva={categoria =>
+                            void cambiarActivaCategoria(categoria)
+                        }
+                        categoriaCambiandoActivaId={categoriaCambiandoActivaId}
                     />
                 )}
 
