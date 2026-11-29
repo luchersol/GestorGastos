@@ -33,8 +33,23 @@ public class CategoriaService extends BaseService<CategoriaRepository, Categoria
     @Transactional(readOnly = true)
     public List<Categoria> obtenerTodos() {
         List<Categoria> categorias = super.obtenerTodos();
-        categorias.sort(Comparator.comparing(Categoria::getTipo).thenComparing(Categoria::getNombre));
+        categorias.sort(
+            Comparator
+                .comparingInt((Categoria categoria) ->
+                    esCategoriaOtros(categoria) ? 1 : 0
+                )
+                .thenComparing(Categoria::getTipo)
+                .thenComparing(
+                    Categoria::getNombre,
+                    String.CASE_INSENSITIVE_ORDER
+                )
+        );
         return categorias;
+    }
+
+    private boolean esCategoriaOtros(Categoria categoria) {
+        return "Otros gastos".equalsIgnoreCase(categoria.getNombre())
+            || "Otros ingresos".equalsIgnoreCase(categoria.getNombre());
     }
 
     public Map<String, Categoria> obtenerClasificadoPorNombre() {
