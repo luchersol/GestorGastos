@@ -34,6 +34,22 @@ public class EstadisticasController {
         return service.obtenerGastosPorCategoria();
     }
 
+    @GetMapping("/gastos-diarios")
+    public List<GastoDiarioDTO> obtenerGastosDiarios(
+        @RequestParam("mes")
+        @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes
+    ) {
+        return service.obtenerGastosDiarios(mes);
+    }
+
+    @GetMapping("/mes")
+    public EstadisticasMensualesDTO obtenerEstadisticasMensuales(
+        @RequestParam("mes")
+        @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes
+    ) {
+        return service.obtenerEstadisticasMensuales(mes);
+    }
+
     @GetMapping("/presupuestos")
     public List<PresupuestoCategoriaDTO> obtenerPresupuestosPorMes(
         @RequestParam("mes")

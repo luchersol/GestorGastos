@@ -98,6 +98,90 @@ class EstadisticasServiceTest {
     }
 
     @Test
+    void agrupaLosGastosDiariosYCompletaLosDiasSinGastos() {
+        EstadisticasRepository repository = crearRepositorio(
+            List.of(),
+            List.of(
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 2, 1),
+                    new BigDecimal("30.00")
+                ),
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 2, 1),
+                    new BigDecimal("12.50")
+                ),
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 2, 3),
+                    new BigDecimal("10.00")
+                )
+            ),
+            List.of()
+        );
+
+        List<GastoDiarioDTO> resultado =
+            new EstadisticasService(repository).obtenerGastosDiarios(
+                YearMonth.of(2026, 2)
+            );
+
+        assertEquals(28, resultado.size());
+        assertEquals("2026-02-01", resultado.get(0).fecha());
+        assertEquals(new BigDecimal("42.50"), resultado.get(0).importe());
+        assertEquals("2026-02-02", resultado.get(1).fecha());
+        assertEquals(BigDecimal.ZERO, resultado.get(1).importe());
+        assertEquals("2026-02-03", resultado.get(2).fecha());
+        assertEquals(new BigDecimal("10.00"), resultado.get(2).importe());
+        assertEquals("2026-02-28", resultado.get(27).fecha());
+    }
+
+    @Test
+    void obtieneLasEstadisticasMensualesParaElMesSolicitado() {
+        EstadisticasRepository repository = crearRepositorio(
+            List.of(),
+            List.of(
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 2, 1),
+                    new BigDecimal("30.00")
+                ),
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 1, 31),
+                    new BigDecimal("20.00")
+                )
+            ),
+            List.of(),
+            (inicio, fin, tipo) -> {
+                assertEquals(LocalDate.of(2026, 2, 1), inicio);
+                assertEquals(LocalDate.of(2026, 3, 1), fin);
+                assertEquals(TipoMovimiento.GASTO, tipo);
+                return List.of(
+                    new PresupuestoCategoriaDTO(
+                        1L,
+                        "Alimentación",
+                        "#123456",
+                        new BigDecimal("100.00"),
+                        new BigDecimal("30.00")
+                    )
+                );
+            }
+        );
+
+        EstadisticasMensualesDTO resultado =
+            new EstadisticasService(repository).obtenerEstadisticasMensuales(
+                YearMonth.of(2026, 2)
+            );
+
+        assertEquals(28, resultado.gastosDiarios().size());
+        assertEquals(
+            new BigDecimal("30.00"),
+            resultado.gastosDiarios().get(0).importe()
+        );
+        assertEquals(1, resultado.presupuestos().size());
+        assertEquals(
+            new BigDecimal("30.00"),
+            resultado.presupuestos().get(0).gastoMes()
+        );
+    }
+
+    @Test
     void calculaDisponibleYExcesoDelPresupuestoDelMes() {
         EstadisticasRepository repository = crearRepositorio(
             List.of(),
@@ -269,6 +353,19 @@ class EstadisticasServiceTest {
             @Override
             public List<MovimientoEstadisticoDTO> obtenerMovimientosDeGasto() {
                 return gastos;
+            }
+
+            @Override
+            public List<MovimientoEstadisticoDTO> obtenerGastosEntreFechas(
+                LocalDate inicio,
+                LocalDate fin
+            ) {
+                return gastos.stream()
+                    .filter(gasto ->
+                        !gasto.fecha().isBefore(inicio)
+                            && gasto.fecha().isBefore(fin)
+                    )
+                    .toList();
             }
 
             @Override

@@ -1,0 +1,7 @@
+.category-chart-card {
+    min-width: 0;
+}
+
+.category-chart-card .chart-container {
+    height: 320px;
+}

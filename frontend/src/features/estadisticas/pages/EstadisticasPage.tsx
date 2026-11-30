@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import IncomeExpenseChart, {
     type ComparacionMensual
@@ -12,10 +12,12 @@ import BalanceChart, {
 } from "../components/BalanceChart";
 import DailyBalanceChart from "../components/DailyBalanceChart";
 import GastosResumenCard from "../components/GastosResumenCard";
+import MonthlyExpensesChart from "../components/MonthlyExpensesChart";
 import PresupuestosCategoriasCard from "../components/PresupuestosCategoriasCard";
 
 import estadisticasService, {
     type BalanceDiario,
+    type EstadisticasMensuales,
     type GastoPorCategoria,
     type ResumenGastos
 } from "../services/estadisticasService";
@@ -55,11 +57,32 @@ function EstadisticasPage() {
     const [seccionActiva, setSeccionActiva] =
         useState<SeccionEstadisticas>("resumen");
     const [indiceCarrusel, setIndiceCarrusel] = useState(0);
-    const [mesPresupuesto, setMesPresupuesto] =
+    const [mesGastos, setMesGastos] =
         useState(obtenerMesActual);
+    const [mesPresupuestos, setMesPresupuestos] =
+        useState(obtenerMesActual);
+    const [mesesSincronizados, setMesesSincronizados] = useState(false);
+    const [estadisticasPorMes, setEstadisticasPorMes] =
+        useState<Record<string, EstadisticasMensuales>>({});
+    const [mesesCargando, setMesesCargando] =
+        useState<Record<string, boolean>>({});
+    const [erroresPorMes, setErroresPorMes] =
+        useState<Record<string, string>>({});
+    const solicitudesMensuales = useRef(new Set<string>());
 
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
+    const esCarrusel = modoVisualizacion === "carousel";
+    const mostrarGastosMensuales =
+        (seccionActiva === "gastos" &&
+            (!esCarrusel || indiceCarrusel === 2)) ||
+        (seccionActiva === "todas" &&
+            (!esCarrusel || indiceCarrusel === 1));
+    const mostrarPresupuestosMensuales =
+        (seccionActiva === "gastos" &&
+            (!esCarrusel || indiceCarrusel === 1)) ||
+        (seccionActiva === "todas" &&
+            (!esCarrusel || indiceCarrusel === 5));
 
     useEffect(() => {
 
@@ -91,30 +114,116 @@ function EstadisticasPage() {
 
     }, []);
 
+    useEffect(() => {
+        const mesesNecesarios = new Set<string>();
+        if (mostrarGastosMensuales) {
+            mesesNecesarios.add(mesGastos);
+        }
+        if (mostrarPresupuestosMensuales) {
+            mesesNecesarios.add(mesPresupuestos);
+        }
+
+        for (const mes of mesesNecesarios) {
+            if (
+                estadisticasPorMes[mes] ||
+                solicitudesMensuales.current.has(mes)
+            ) {
+                continue;
+            }
+
+            solicitudesMensuales.current.add(mes);
+            setMesesCargando(actual => ({ ...actual, [mes]: true }));
+            setErroresPorMes(actual => ({ ...actual, [mes]: "" }));
+
+            void estadisticasService.obtenerEstadisticasMensuales(mes)
+                .then(resultado => {
+                    setEstadisticasPorMes(actual => ({
+                        ...actual,
+                        [mes]: resultado
+                    }));
+                })
+                .catch(e => {
+                    console.error(
+                        `Error al cargar las estadísticas de ${mes}:`,
+                        e
+                    );
+                    setErroresPorMes(actual => ({
+                        ...actual,
+                        [mes]: "No se han podido cargar las estadísticas del mes."
+                    }));
+                })
+                .finally(() => {
+                    solicitudesMensuales.current.delete(mes);
+                    setMesesCargando(actual => ({
+                        ...actual,
+                        [mes]: false
+                    }));
+                });
+        }
+    }, [
+        mesGastos,
+        mesPresupuestos,
+        estadisticasPorMes,
+        mostrarGastosMensuales,
+        mostrarPresupuestosMensuales
+    ]);
+
+    function cambiarMesGastos(mes: string) {
+        setMesGastos(mes);
+        if (mesesSincronizados) {
+            setMesPresupuestos(mes);
+        }
+    }
+
+    function cambiarMesPresupuestos(mes: string) {
+        setMesPresupuestos(mes);
+        if (mesesSincronizados) {
+            setMesGastos(mes);
+        }
+    }
+
+    function cambiarSincronizacionMeses(sincronizar: boolean) {
+        setMesesSincronizados(sincronizar);
+        if (sincronizar) {
+            setMesPresupuestos(mesGastos);
+        }
+    }
+
     const panelesPorSeccion = {
         resumen: [
-            <IncomeExpenseChart
-                key="ingresos-gastos"
-                datos={comparacionMensual}
-            />,
-            <GastosResumenCard
-                key="resumen-gastos"
-                datos={resumenGastos}
-            />
+            <div
+                key="resumen-visual"
+                className="statistics-chart-summary"
+            >
+                <IncomeExpenseChart datos={comparacionMensual} />
+                <GastosResumenCard datos={resumenGastos} />
+            </div>
         ],
         gastos: [
-            <CategoryChart
-                key="gastos-categoria"
-                datos={gastosPorCategoria}
-            />,
+            <div
+                key="resumen-categorias"
+                className="statistics-chart-summary"
+            >
+                <CategoryChart datos={gastosPorCategoria} />
+                <GastosResumenCard datos={resumenGastos} />
+            </div>,
             <PresupuestosCategoriasCard
                 key="presupuestos-categoria"
-                mes={mesPresupuesto}
-                onCambiarMes={setMesPresupuesto}
+                mes={mesPresupuestos}
+                onCambiarMes={cambiarMesPresupuestos}
+                presupuestos={
+                    estadisticasPorMes[mesPresupuestos]?.presupuestos ?? []
+                }
+                cargando={mesesCargando[mesPresupuestos] ?? false}
+                error={erroresPorMes[mesPresupuestos] ?? ""}
             />,
-            <GastosResumenCard
-                key="resumen-gastos"
-                datos={resumenGastos}
+            <MonthlyExpensesChart
+                key="gastos-diarios"
+                mes={mesGastos}
+                onCambiarMes={cambiarMesGastos}
+                datos={estadisticasPorMes[mesGastos]?.gastosDiarios ?? []}
+                cargando={mesesCargando[mesGastos] ?? false}
+                error={erroresPorMes[mesGastos] ?? ""}
             />
         ],
         balance: [
@@ -132,10 +241,21 @@ function EstadisticasPage() {
                 key="ingresos-gastos"
                 datos={comparacionMensual}
             />,
-            <CategoryChart
-                key="gastos-categoria"
-                datos={gastosPorCategoria}
+            <MonthlyExpensesChart
+                key="gastos-diarios"
+                mes={mesGastos}
+                onCambiarMes={cambiarMesGastos}
+                datos={estadisticasPorMes[mesGastos]?.gastosDiarios ?? []}
+                cargando={mesesCargando[mesGastos] ?? false}
+                error={erroresPorMes[mesGastos] ?? ""}
             />,
+            <div
+                key="resumen-categorias"
+                className="statistics-chart-summary"
+            >
+                <CategoryChart datos={gastosPorCategoria} />
+                <GastosResumenCard datos={resumenGastos} />
+            </div>,
             <BalanceChart
                 key="balance"
                 datos={evolucionBalance}
@@ -146,12 +266,13 @@ function EstadisticasPage() {
             />,
             <PresupuestosCategoriasCard
                 key="presupuestos-categoria"
-                mes={mesPresupuesto}
-                onCambiarMes={setMesPresupuesto}
-            />,
-            <GastosResumenCard
-                key="resumen-gastos"
-                datos={resumenGastos}
+                mes={mesPresupuestos}
+                onCambiarMes={cambiarMesPresupuestos}
+                presupuestos={
+                    estadisticasPorMes[mesPresupuestos]?.presupuestos ?? []
+                }
+                cargando={mesesCargando[mesPresupuestos] ?? false}
+                error={erroresPorMes[mesPresupuestos] ?? ""}
             />
         ]
     };
@@ -287,6 +408,23 @@ function EstadisticasPage() {
                         Carrusel
                     </button>
                 </div>
+                <label className="statistics-month-sync">
+                    <span className="statistics-month-sync-copy">
+                        <strong>Sincronizar meses</strong>
+                        <small>Usar el mismo mes en ambas gráficas</small>
+                    </span>
+                    <input
+                        type="checkbox"
+                        checked={mesesSincronizados}
+                        onChange={event =>
+                            cambiarSincronizacionMeses(event.target.checked)
+                        }
+                    />
+                    <span
+                        className="statistics-month-sync-switch"
+                        aria-hidden="true"
+                    />
+                </label>
             </div>
 
             {modoVisualizacion === "carousel" ? (

@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react";
-
-import estadisticasService, {
-    type PresupuestoCategoria
-} from "../services/estadisticasService";
+import type { PresupuestoCategoria } from "../services/estadisticasService";
 
 import "./PresupuestosCategoriasCard.css";
 
 interface Props {
     mes: string;
     onCambiarMes: (mes: string) => void;
+    presupuestos: PresupuestoCategoria[];
+    cargando: boolean;
+    error: string;
 }
 
 const formatoEuro = new Intl.NumberFormat("es-ES", {
@@ -30,44 +29,13 @@ function desplazarMes(mes: string, desplazamiento: number) {
     return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}`;
 }
 
-function PresupuestosCategoriasCard({ mes, onCambiarMes }: Props) {
-    const [presupuestos, setPresupuestos] =
-        useState<PresupuestoCategoria[]>([]);
-    const [cargando, setCargando] = useState(true);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-        let activo = true;
-
-        async function cargarPresupuestos() {
-            try {
-                setCargando(true);
-                setError("");
-
-                const resultado =
-                    await estadisticasService.obtenerPresupuestosPorMes(mes);
-                if (activo) {
-                    setPresupuestos(resultado);
-                }
-            } catch (e) {
-                console.error("Error al cargar los presupuestos:", e);
-                if (activo) {
-                    setError("No se han podido cargar los límites mensuales.");
-                }
-            } finally {
-                if (activo) {
-                    setCargando(false);
-                }
-            }
-        }
-
-        void cargarPresupuestos();
-
-        return () => {
-            activo = false;
-        };
-    }, [mes]);
-
+function PresupuestosCategoriasCard({
+    mes,
+    onCambiarMes,
+    presupuestos,
+    cargando,
+    error
+}: Props) {
     return (
         <section className="content-card chart-card monthly-budgets-card">
             <div className="monthly-budgets-header">

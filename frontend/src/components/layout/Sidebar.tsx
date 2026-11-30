@@ -6,6 +6,7 @@ import {
     ChartNoAxesCombined,
     Tags,
     FileSpreadsheet,
+    FileDown,
     DatabaseBackup 
 } from "lucide-react";
 
@@ -38,6 +39,11 @@ const navigation = [
         icon: FileSpreadsheet
     },
     {
+        label: "Informes PDF",
+        path: "/informes-pdf",
+        icon: FileDown
+    },
+    {
         label: "Copias de seguridad",
         path: "/backups",
         icon: DatabaseBackup 
@@ -48,7 +54,7 @@ function Sidebar() {
     return (
         <aside className="sidebar">
             <div className="sidebar-brand">
-                <div className="sidebar-logo">G</div>
+                <img className="sidebar-logo" src="/favicon.svg" alt="" />
                 <span>GestorGastos</span>
             </div>
 

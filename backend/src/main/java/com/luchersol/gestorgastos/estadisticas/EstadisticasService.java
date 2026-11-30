@@ -101,6 +101,43 @@ public class EstadisticasService {
         );
     }
 
+    public List<GastoDiarioDTO> obtenerGastosDiarios(YearMonth mes) {
+        Map<LocalDate, BigDecimal> gastosPorDia = new TreeMap<>();
+
+        for (MovimientoEstadisticoDTO gasto
+            : repository.obtenerGastosEntreFechas(
+                mes.atDay(1),
+                mes.plusMonths(1).atDay(1)
+            )) {
+            gastosPorDia.merge(
+                gasto.fecha(),
+                gasto.importe(),
+                BigDecimal::add
+            );
+        }
+
+        List<GastoDiarioDTO> resultado = new ArrayList<>();
+        for (LocalDate fecha = mes.atDay(1);
+            fecha.isBefore(mes.plusMonths(1).atDay(1));
+            fecha = fecha.plusDays(1)) {
+            resultado.add(new GastoDiarioDTO(
+                fecha.toString(),
+                gastosPorDia.getOrDefault(fecha, BigDecimal.ZERO)
+            ));
+        }
+
+        return resultado;
+    }
+
+    public EstadisticasMensualesDTO obtenerEstadisticasMensuales(
+        YearMonth mes
+    ) {
+        return new EstadisticasMensualesDTO(
+            obtenerGastosDiarios(mes),
+            obtenerPresupuestosPorMes(mes)
+        );
+    }
+
     public ResumenFinancieroDTO obtenerResumenFinanciero() {
         BigDecimal totalIngresos = repository.obtenerTotalIngresos();
         BigDecimal totalGastos = repository.obtenerTotalGastos();

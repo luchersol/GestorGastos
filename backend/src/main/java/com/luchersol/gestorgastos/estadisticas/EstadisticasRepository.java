@@ -99,6 +99,21 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
 
     @Query("""
         SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoEstadisticoDTO(
+            g.fecha,
+            g.importe
+        )
+        FROM Gasto g
+        WHERE g.fecha >= :fechaInicio
+            AND g.fecha < :fechaFin
+        ORDER BY g.fecha
+        """)
+    List<MovimientoEstadisticoDTO> obtenerGastosEntreFechas(
+        @Param("fechaInicio") LocalDate fechaInicio,
+        @Param("fechaFin") LocalDate fechaFin
+    );
+
+    @Query("""
+        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoEstadisticoDTO(
             i.fecha,
             i.importe
         )

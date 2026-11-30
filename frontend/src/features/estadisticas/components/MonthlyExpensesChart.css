@@ -1,0 +1,74 @@
+.monthly-expenses-card {
+    grid-column: 1 / -1;
+}
+
+.monthly-expenses-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.monthly-expenses-header h2 {
+    margin-bottom: 6px;
+}
+
+.monthly-expenses-header .chart-description {
+    margin: 0;
+}
+
+.monthly-expenses-month-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.monthly-expenses-month-picker button {
+    min-width: 40px;
+    padding: 6px 10px;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.monthly-expenses-month {
+    min-width: 145px;
+    color: var(--color-text);
+    font-weight: 600;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.monthly-expenses-highlight {
+    min-height: 18px;
+    margin: 16px 0 -4px;
+    color: var(--color-secondary);
+    font-size: 13px;
+}
+
+.monthly-expenses-chart-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.monthly-expenses-chart-container > .empty-message,
+.monthly-expenses-chart-container > .error-message {
+    margin: 0;
+    text-align: center;
+}
+
+.monthly-expenses-highlight strong {
+    color: var(--color-expense);
+}
+
+@media (max-width: 650px) {
+    .monthly-expenses-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .monthly-expenses-month-picker {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+}

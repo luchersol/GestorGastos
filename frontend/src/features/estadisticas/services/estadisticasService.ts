@@ -12,6 +12,11 @@ export interface BalanceDiario {
     balance: number;
 }
 
+export interface GastoDiario {
+    fecha: string;
+    importe: number;
+}
+
 export interface ResumenGastos {
     totalGastos: number;
     numeroGastos: number;
@@ -29,6 +34,11 @@ export interface PresupuestoCategoria {
     gastoMes: number;
     disponible: number;
     excedido: number;
+}
+
+export interface EstadisticasMensuales {
+    gastosDiarios: GastoDiario[];
+    presupuestos: PresupuestoCategoria[];
 }
 
 export interface EstadisticasResponse {
@@ -115,18 +125,25 @@ const estadisticasService = {
         return respuesta.data;
     },
 
-    async obtenerPresupuestosPorMes(
+    async obtenerEstadisticasMensuales(
         mes: string
-    ): Promise<PresupuestoCategoria[]> {
-        const respuesta = await api.get<PresupuestoCategoria[]>(
-            "/estadisticas/presupuestos",
+    ): Promise<EstadisticasMensuales> {
+        const respuesta = await api.get<EstadisticasMensuales>(
+            "/estadisticas/mes",
             { params: { mes } }
         );
-        const presupuestos = respuesta.data;
+        const estadisticas = respuesta.data;
 
         if (
-            !Array.isArray(presupuestos) ||
-            presupuestos.some(presupuesto =>
+            !estadisticas ||
+            !Array.isArray(estadisticas.gastosDiarios) ||
+            !Array.isArray(estadisticas.presupuestos) ||
+            estadisticas.gastosDiarios.some(gasto =>
+                !/^\d{4}-\d{2}-\d{2}$/.test(gasto.fecha) ||
+                typeof gasto.importe !== "number" ||
+                !Number.isFinite(gasto.importe)
+            ) ||
+            estadisticas.presupuestos.some(presupuesto =>
                 [
                     presupuesto.categoriaId,
                     presupuesto.limiteMensual,
@@ -139,11 +156,11 @@ const estadisticasService = {
             )
         ) {
             throw new Error(
-                "La respuesta del backend no incluye presupuestos válidos."
+                "La respuesta del backend no incluye estadísticas mensuales válidas."
             );
         }
 
-        return presupuestos;
+        return estadisticas;
     },
 };
 

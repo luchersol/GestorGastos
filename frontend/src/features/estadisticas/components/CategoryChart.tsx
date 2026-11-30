@@ -10,13 +10,15 @@ import {
 
 import type { GastoPorCategoria } from "../services/estadisticasService";
 
+import "./CategoryChart.css";
+
 interface Props {
     datos: GastoPorCategoria[];
 }
 
 function CategoryChart({ datos }: Props) {
     return (
-        <section className="content-card chart-card">
+        <section className="content-card chart-card category-chart-card">
             <h2>Gastos por categoría</h2>
 
             {datos.length === 0 ? (
@@ -31,12 +33,9 @@ function CategoryChart({ datos }: Props) {
                                 data={datos}
                                 dataKey="importe"
                                 nameKey="nombre"
-                                cx="50%"
+                                cx="32%"
                                 cy="50%"
-                                outerRadius={100}
-                                label={({ name, percent }) =>
-                                    `${name}: ${((percent ?? 0) * 100).toFixed(1)}%`
-                                }
+                                outerRadius="72%"
                             >
                                 {datos.map((dato, index) => (
                                     <Cell
@@ -52,7 +51,11 @@ function CategoryChart({ datos }: Props) {
                                 }
                             />
 
-                            <Legend />
+                            <Legend
+                                align="right"
+                                verticalAlign="middle"
+                                layout="vertical"
+                            />
                         </PieChart>
                     </ResponsiveContainer>
                 </div>
