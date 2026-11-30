@@ -38,7 +38,10 @@ function DailyBalanceChart({ datos }: Props) {
                     No hay movimientos para mostrar la evolución diaria.
                 </p>
             ) : (
-                <SensitiveChart className="chart-container">
+                <SensitiveChart
+                    className="chart-container"
+                    tipo="balances"
+                >
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={datos}>
                             <CartesianGrid strokeDasharray="3 3" />

@@ -36,7 +36,7 @@ function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
 
                 <div>
                     <strong>
-                        <SensitiveValue>
+                        <SensitiveValue tipo="detalles">
                             {movimiento.concepto}
                         </SensitiveValue>
                     </strong>

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import { ThemeContext } from "./ThemeContext";
+import { ThemeContext, type ModoTema } from "./ThemeContext";
 
 interface ThemeProviderProps {
     children: ReactNode;
@@ -8,25 +8,63 @@ interface ThemeProviderProps {
 
 const TEMA_STORAGE_KEY = "gestorgastos.tema";
 
+function cargarModoTema(): ModoTema {
+    const guardado = localStorage.getItem(TEMA_STORAGE_KEY);
+    if (guardado === "oscuro" || guardado === "sistema") {
+        return guardado;
+    }
+    return "normal";
+}
+
 export function ThemeProvider({ children }: ThemeProviderProps) {
-    const [modoOscuro, setModoOscuro] = useState(
-        () => localStorage.getItem(TEMA_STORAGE_KEY) === "oscuro"
+    const [modoTema, setModoTema] = useState(cargarModoTema);
+    const [prefiereOscuro, setPrefiereOscuro] = useState(
+        () =>
+            window.matchMedia("(prefers-color-scheme: dark)").matches
     );
 
     useEffect(() => {
-        document.documentElement.dataset.theme = modoOscuro ? "dark" : "light";
-        localStorage.setItem(
-            TEMA_STORAGE_KEY,
-            modoOscuro ? "oscuro" : "normal"
+        const preferenciaSistema = window.matchMedia(
+            "(prefers-color-scheme: dark)"
         );
-    }, [modoOscuro]);
+
+        function actualizarPreferenciaSistema(event: MediaQueryListEvent) {
+            setPrefiereOscuro(event.matches);
+        }
+
+        preferenciaSistema.addEventListener(
+            "change",
+            actualizarPreferenciaSistema
+        );
+        return () =>
+            preferenciaSistema.removeEventListener(
+                "change",
+                actualizarPreferenciaSistema
+            );
+    }, []);
+
+    const modoOscuro =
+        modoTema === "oscuro" ||
+        (modoTema === "sistema" && prefiereOscuro);
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = modoOscuro ? "dark" : "light";
+        localStorage.setItem(TEMA_STORAGE_KEY, modoTema);
+    }, [modoOscuro, modoTema]);
 
     function alternarModoOscuro() {
-        setModoOscuro(oscuro => !oscuro);
+        setModoTema(modoOscuro ? "normal" : "oscuro");
     }
 
     return (
-        <ThemeContext.Provider value={{ modoOscuro, alternarModoOscuro }}>
+        <ThemeContext.Provider
+            value={{
+                modoOscuro,
+                modoTema,
+                establecerModoTema: setModoTema,
+                alternarModoOscuro
+            }}
+        >
             {children}
         </ThemeContext.Provider>
     );

@@ -8,7 +8,16 @@ import "./Header.css";
 
 function Header() {
     const { ocultarDatos, alternarOcultacion } = usePrivacy();
-    const { modoOscuro, alternarModoOscuro } = useTheme();
+    const { modoOscuro, modoTema, alternarModoOscuro } = useTheme();
+    const temaActual =
+        modoTema === "sistema"
+            ? `Sistema: ${modoOscuro ? "oscuro" : "claro"}`
+            : modoOscuro
+                ? "Modo oscuro"
+                : "Modo claro";
+    const accionTema = modoOscuro
+        ? "Cambiar a modo claro"
+        : "Cambiar a modo oscuro";
     const fecha = new Intl.DateTimeFormat("es-ES", {
         weekday: "long",
         day: "numeric",
@@ -42,19 +51,17 @@ function Header() {
                 <button
                     type="button"
                     className="button button-secondary privacy-toggle theme-toggle"
-                    aria-label={
-                        modoOscuro ? "Cambiar a modo normal" : "Cambiar a modo oscuro"
-                    }
+                    aria-label={accionTema}
                     aria-pressed={modoOscuro}
-                    title={modoOscuro ? "Cambiar a modo normal" : "Cambiar a modo oscuro"}
+                    title={accionTema}
                     onClick={alternarModoOscuro}
                 >
                     {modoOscuro ? (
-                        <Sun size={16} aria-hidden="true" />
-                    ) : (
                         <Moon size={16} aria-hidden="true" />
+                    ) : (
+                        <Sun size={16} aria-hidden="true" />
                     )}
-                    <span>{modoOscuro ? "Modo normal" : "Modo oscuro"}</span>
+                    <span>{temaActual}</span>
                 </button>
 
                 <div className="header-status">

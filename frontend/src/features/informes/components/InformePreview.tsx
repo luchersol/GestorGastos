@@ -68,7 +68,7 @@ function tablaMovimientos(
                                     </td>
                                 )}
                                 <td>
-                                    <SensitiveValue>
+                                    <SensitiveValue tipo="detalles">
                                         {movimiento.concepto}
                                     </SensitiveValue>
                                 </td>
@@ -79,7 +79,7 @@ function tablaMovimientos(
                                     </SensitiveValue>
                                 </td>
                                 <td>
-                                    <SensitiveValue>
+                                    <SensitiveValue tipo="detalles">
                                         {movimiento.observaciones || "—"}
                                     </SensitiveValue>
                                 </td>
@@ -229,7 +229,7 @@ function InformePreview({
                             <div>
                                 <span>Balance</span>
                                 <strong>
-                                    <SensitiveValue>
+                                    <SensitiveValue tipo="balances">
                                         {formatoEuro.format(
                                             totalIngresos - totalGastos
                                         )}

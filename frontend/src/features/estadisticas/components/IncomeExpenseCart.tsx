@@ -37,7 +37,10 @@ function IncomeExpenseChart({ datos }: Props) {
                     No hay datos suficientes para mostrar la gráfica.
                 </p>
             ) : (
-                <SensitiveChart className="chart-container">
+                <SensitiveChart
+                    className="chart-container"
+                    tipo="importes"
+                >
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={datos}>
                             <CartesianGrid strokeDasharray="3 3" />

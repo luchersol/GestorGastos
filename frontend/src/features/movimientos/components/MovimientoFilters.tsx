@@ -18,7 +18,7 @@ function MovimientoFilters({
     aplicarFiltros,
     limpiarFiltros
 }: Props) {
-    const { ocultarDatos } = usePrivacy();
+    const { ocultarDatos, preferencias } = usePrivacy();
 
     return (
         <form
@@ -78,7 +78,11 @@ function MovimientoFilters({
             </label>
 
             <input
-                type={ocultarDatos ? "password" : "search"}
+                type={
+                    ocultarDatos && preferencias.ocultarDetalles
+                        ? "password"
+                        : "search"
+                }
                 placeholder="Buscar concepto..."
                 value={filtros.busqueda}
                 onChange={(e) =>

@@ -7,7 +7,8 @@ import {
     Tags,
     FileSpreadsheet,
     FileDown,
-    DatabaseBackup 
+    DatabaseBackup,
+    Settings
 } from "lucide-react";
 
 import "./Sidebar.css";
@@ -46,7 +47,12 @@ const navigation = [
     {
         label: "Copias de seguridad",
         path: "/backups",
-        icon: DatabaseBackup 
+        icon: DatabaseBackup
+    },
+    {
+        label: "Ajustes",
+        path: "/ajustes",
+        icon: Settings
     }
 ];
 

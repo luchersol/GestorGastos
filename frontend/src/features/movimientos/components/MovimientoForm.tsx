@@ -222,7 +222,10 @@ function MovimientoForm({
                         htmlFor="concepto"
                         label="Concepto"
                     >
-                        <SensitiveRegion className="form-sensitive-placeholder">
+                        <SensitiveRegion
+                            className="form-sensitive-placeholder"
+                            tipo="detalles"
+                        >
                             <input
                                 id="concepto"
                                 type="text"
@@ -291,7 +294,10 @@ function MovimientoForm({
                         htmlFor="observaciones"
                         label="Observaciones"
                     >
-                        <SensitiveRegion className="form-sensitive-placeholder form-sensitive-placeholder-multiline">
+                        <SensitiveRegion
+                            className="form-sensitive-placeholder form-sensitive-placeholder-multiline"
+                            tipo="detalles"
+                        >
                             <textarea
                                 id="observaciones"
                                 value={observaciones}

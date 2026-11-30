@@ -9,6 +9,7 @@ import CategoriasPage from "./features/categorias/pages/CategoriasPage";
 import ImportacionExportacionPage from "./features/importacion-exportacion/pages/ImportacionExportacionPage";
 import BackupPage from "./features/backups/pages/BackupsPage";
 import InformesPdfPage from "./features/informes/pages/InformesPdfPage";
+import AjustesPage from "./features/ajustes/pages/AjustesPage";
 
 function App() {
     return (
@@ -21,6 +22,7 @@ function App() {
                 <Route path="/importacion-exportacion" element={<ImportacionExportacionPage />} />
                 <Route path="/informes-pdf" element={<InformesPdfPage />} />
                 <Route path="/backups" element={<BackupPage />} />
+                <Route path="/ajustes" element={<AjustesPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

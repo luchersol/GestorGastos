@@ -18,15 +18,17 @@ function BalanceCard({ balance }: Props) {
             <span>Balance</span>
 
             <strong className={positivo ? "income-text" : "expense-text"}>
-                <SensitiveValue>
+                <SensitiveValue tipo="balances">
                     {formatoImporte.format(balance)}
                 </SensitiveValue>
             </strong>
 
             <small>
-                {positivo
-                    ? "Tus ingresos superan tus gastos"
-                    : "Tus gastos superan tus ingresos"}
+                <SensitiveValue tipo="balances">
+                    {positivo
+                        ? "Tus ingresos superan tus gastos"
+                        : "Tus gastos superan tus ingresos"}
+                </SensitiveValue>
             </small>
         </article>
     );

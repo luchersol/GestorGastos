@@ -27,7 +27,10 @@ function CategoryChart({ datos }: Props) {
                     No hay gastos categorizados para mostrar.
                 </p>
             ) : (
-                <SensitiveChart className="chart-container">
+                <SensitiveChart
+                    className="chart-container"
+                    tipo="importes"
+                >
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie

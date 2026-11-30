@@ -18,6 +18,7 @@ import StatisticsPageControls, {
     type ModoVisualizacion,
     type SeccionEstadisticas
 } from "../components/StatisticsPageControls";
+import { useStatisticsPreferences } from "../../../contexts/useStatisticsPreferences";
 
 import estadisticasService, {
     type BalanceDiario,
@@ -34,6 +35,10 @@ function obtenerMesActual() {
 }
 
 function EstadisticasPage() {
+    const {
+        mesesSincronizados,
+        establecerMesesSincronizados
+    } = useStatisticsPreferences();
 
     const [comparacionMensual, setComparacionMensual] =
         useState<ComparacionMensual[]>([]);
@@ -63,7 +68,6 @@ function EstadisticasPage() {
         useState(obtenerMesActual);
     const [mesPresupuestos, setMesPresupuestos] =
         useState(obtenerMesActual);
-    const [mesesSincronizados, setMesesSincronizados] = useState(false);
     const [estadisticasPorMes, setEstadisticasPorMes] =
         useState<Record<string, EstadisticasMensuales>>({});
     const [mesesCargando, setMesesCargando] =
@@ -185,7 +189,7 @@ function EstadisticasPage() {
     }
 
     function cambiarSincronizacionMeses(sincronizar: boolean) {
-        setMesesSincronizados(sincronizar);
+        establecerMesesSincronizados(sincronizar);
         if (sincronizar) {
             setMesPresupuestos(mesGastos);
         }

@@ -172,7 +172,7 @@ function InformeStatisticsPreview({
                                             </SensitiveValue>
                                         </td>
                                         <td className="pdf-report-number">
-                                            <SensitiveValue>
+                                            <SensitiveValue tipo="balances">
                                                 {formatoEuro.format(
                                                     totales.ingresos -
                                                         totales.gastos

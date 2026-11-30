@@ -24,7 +24,7 @@ function formatearMes(mes: string) {
 }
 
 function MovimientosPage() {
-    const { ocultarDatos } = usePrivacy();
+    const { ocultarDatos, preferencias } = usePrivacy();
 
     const {
         movimientosFiltrados,
@@ -188,7 +188,7 @@ function MovimientosPage() {
                 title="Eliminar movimiento"
                 message={
                     movimientoAEliminar
-                        ? ocultarDatos
+                        ? ocultarDatos && preferencias.ocultarDetalles
                             ? "¿Estás seguro de que quieres eliminar este movimiento?"
                             : `¿Estás seguro de que quieres eliminar el movimiento "${movimientoAEliminar.concepto}"?`
                         : ""

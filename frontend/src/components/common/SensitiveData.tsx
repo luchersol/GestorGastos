@@ -1,19 +1,39 @@
 import type { ReactNode } from "react";
 
+import type { CategoriaDatoSensible } from "../../contexts/PrivacyContext";
 import { usePrivacy } from "../../contexts/usePrivacy";
 
 interface SensitiveDataProps {
     children: ReactNode;
     className?: string;
+    tipo?: CategoriaDatoSensible;
+}
+
+function useDebeOcultar(tipo: CategoriaDatoSensible) {
+    const { ocultarDatos, preferencias } = usePrivacy();
+
+    if (!ocultarDatos) {
+        return false;
+    }
+
+    switch (tipo) {
+        case "importes":
+            return preferencias.ocultarImportes;
+        case "balances":
+            return preferencias.ocultarBalances;
+        case "detalles":
+            return preferencias.ocultarDetalles;
+    }
 }
 
 export function SensitiveValue({
     children,
-    className
+    className,
+    tipo = "importes"
 }: SensitiveDataProps) {
-    const { ocultarDatos } = usePrivacy();
+    const ocultar = useDebeOcultar(tipo);
 
-    if (!ocultarDatos) {
+    if (!ocultar) {
         return <>{children}</>;
     }
 
@@ -29,11 +49,12 @@ export function SensitiveValue({
 
 export function SensitiveRegion({
     children,
-    className
+    className,
+    tipo = "importes"
 }: SensitiveDataProps) {
-    const { ocultarDatos } = usePrivacy();
+    const ocultar = useDebeOcultar(tipo);
 
-    if (!ocultarDatos) {
+    if (!ocultar) {
         return <>{children}</>;
     }
 
@@ -49,16 +70,17 @@ export function SensitiveRegion({
 
 export function SensitiveChart({
     children,
-    className
+    className,
+    tipo = "importes"
 }: SensitiveDataProps) {
-    const { ocultarDatos } = usePrivacy();
+    const ocultar = useDebeOcultar(tipo);
 
     return (
         <div
             className={className}
-            role={ocultarDatos ? "status" : undefined}
+            role={ocultar ? "status" : undefined}
         >
-            {ocultarDatos ? "Información oculta" : children}
+            {ocultar ? "Información oculta" : children}
         </div>
     );
 }
