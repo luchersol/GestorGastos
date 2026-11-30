@@ -9,6 +9,7 @@ import {
     Tooltip,
     Legend
 } from "recharts";
+import { SensitiveChart } from "../../../components/common/SensitiveData";
 
 export interface ComparacionMensual {
     mes: string;
@@ -36,7 +37,7 @@ function IncomeExpenseChart({ datos }: Props) {
                     No hay datos suficientes para mostrar la gráfica.
                 </p>
             ) : (
-                <div className="chart-container">
+                <SensitiveChart className="chart-container">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={datos}>
                             <CartesianGrid strokeDasharray="3 3" />
@@ -64,7 +65,7 @@ function IncomeExpenseChart({ datos }: Props) {
                             />
                         </BarChart>
                     </ResponsiveContainer>
-                </div>
+                </SensitiveChart>
             )}
         </section>
     );

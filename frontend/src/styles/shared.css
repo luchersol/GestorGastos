@@ -48,8 +48,35 @@
     text-align: center;
 }
 
+.privacy-hidden-value {
+    letter-spacing: 0.12em;
+    user-select: none;
+}
+
+.privacy-hidden-region {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-secondary);
+    text-align: center;
+    background: var(--color-background);
+    border-radius: var(--radius-md);
+}
+
+.form-sensitive-placeholder {
+    min-height: 42px;
+    padding: 11px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.form-sensitive-placeholder-multiline {
+    min-height: 88px;
+}
+
 .form-error {
-    color: #dc2626;
+    color: var(--color-error-text);
     font-size: 14px;
     margin-bottom: 16px;
 }
@@ -78,9 +105,9 @@
 }
 
 .button-secondary {
-    background: #f1f5f9;
-    color: #334155;
-    border: 1px solid #e2e8f0;
+    background: var(--color-control-background);
+    color: var(--color-control-text);
+    border: 1px solid var(--color-control-border);
 }
 
 .button-danger {

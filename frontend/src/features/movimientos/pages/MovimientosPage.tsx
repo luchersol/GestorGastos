@@ -7,6 +7,7 @@ import MovimientoFilters from "../components/MovimientoFilters";
 import MovimientoList from "../components/MovimientoList";
 import MovimientoForm from "../components/MovimientoForm";
 import ConfirmDialog from "../../../components/common/ConfirmDialog";
+import { usePrivacy } from "../../../contexts/usePrivacy";
 
 import type {
     TipoMovimiento,
@@ -23,6 +24,7 @@ function formatearMes(mes: string) {
 }
 
 function MovimientosPage() {
+    const { ocultarDatos } = usePrivacy();
 
     const {
         movimientosFiltrados,
@@ -186,7 +188,9 @@ function MovimientosPage() {
                 title="Eliminar movimiento"
                 message={
                     movimientoAEliminar
-                        ? `¿Estás seguro de que quieres eliminar el movimiento "${movimientoAEliminar.concepto}"?`
+                        ? ocultarDatos
+                            ? "¿Estás seguro de que quieres eliminar este movimiento?"
+                            : `¿Estás seguro de que quieres eliminar el movimiento "${movimientoAEliminar.concepto}"?`
                         : ""
                 }
                 confirmLabel="Eliminar"

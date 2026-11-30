@@ -6,6 +6,7 @@ import type { TipoMovimiento, Movimiento } from "../../../types/Movimiento";
 import type { Categoria } from "../../../types/Categoria";
 
 import FormField from "../../../components/forms/FormField";
+import { SensitiveRegion } from "../../../components/common/SensitiveData";
 import movimientoService from "../services/movimientoService";
 import categoriaService from "../../categorias/services/categoriaService";
 import MovimientoCategoriaField from "./MovimientoCategoriaField";
@@ -107,6 +108,12 @@ function MovimientoForm({
 
         const valorImporte = Number(importe);
         const valorCategoria = Number(categoriaId);
+        const conceptoValidado = concepto.trim();
+
+        if (!conceptoValidado) {
+            setError("Introduce un concepto válido.");
+            return;
+        }
 
         if (!Number.isFinite(valorImporte) || valorImporte <= 0) {
             setError("Introduce un importe válido.");
@@ -124,7 +131,7 @@ function MovimientoForm({
         }
 
         const datos = {
-            concepto: concepto.trim(),
+            concepto: conceptoValidado,
             importe: valorImporte,
             fecha,
             categoriaId: valorCategoria,
@@ -215,14 +222,16 @@ function MovimientoForm({
                         htmlFor="concepto"
                         label="Concepto"
                     >
-                        <input
-                            id="concepto"
-                            type="text"
-                            value={concepto}
-                            onChange={e => setConcepto(e.target.value)}
-                            placeholder="Ej. Compra supermercado"
-                            required
-                        />
+                        <SensitiveRegion className="form-sensitive-placeholder">
+                            <input
+                                id="concepto"
+                                type="text"
+                                value={concepto}
+                                onChange={e => setConcepto(e.target.value)}
+                                placeholder="Ej. Compra supermercado"
+                                required
+                            />
+                        </SensitiveRegion>
 
                     </FormField>
 
@@ -233,16 +242,18 @@ function MovimientoForm({
                             htmlFor="importe"
                             label="Importe (€)"
                         >
-                            <input
-                                id="importe"
-                                type="number"
-                                min="0.01"
-                                step="0.01"
-                                value={importe}
-                                onChange={e => setImporte(e.target.value)}
-                                placeholder="0,00"
-                                required
-                            />
+                            <SensitiveRegion className="form-sensitive-placeholder">
+                                <input
+                                    id="importe"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    value={importe}
+                                    onChange={e => setImporte(e.target.value)}
+                                    placeholder="0,00"
+                                    required
+                                />
+                            </SensitiveRegion>
 
                         </FormField>
 
@@ -280,13 +291,15 @@ function MovimientoForm({
                         htmlFor="observaciones"
                         label="Observaciones"
                     >
-                        <textarea
-                            id="observaciones"
-                            value={observaciones}
-                            onChange={e => setObservaciones(e.target.value)}
-                            placeholder="Información adicional (opcional)"
-                            rows={3}
-                        />
+                        <SensitiveRegion className="form-sensitive-placeholder form-sensitive-placeholder-multiline">
+                            <textarea
+                                id="observaciones"
+                                value={observaciones}
+                                onChange={e => setObservaciones(e.target.value)}
+                                placeholder="Información adicional (opcional)"
+                                rows={3}
+                            />
+                        </SensitiveRegion>
 
                     </FormField>
 

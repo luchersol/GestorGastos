@@ -9,6 +9,7 @@ import {
 } from "recharts";
 
 import type { BalanceDiario } from "../services/estadisticasService";
+import { SensitiveChart } from "../../../components/common/SensitiveData";
 
 interface Props {
     datos: BalanceDiario[];
@@ -37,7 +38,7 @@ function DailyBalanceChart({ datos }: Props) {
                     No hay movimientos para mostrar la evolución diaria.
                 </p>
             ) : (
-                <div className="chart-container">
+                <SensitiveChart className="chart-container">
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={datos}>
                             <CartesianGrid strokeDasharray="3 3" />
@@ -65,7 +66,7 @@ function DailyBalanceChart({ datos }: Props) {
                             />
                         </LineChart>
                     </ResponsiveContainer>
-                </div>
+                </SensitiveChart>
             )}
         </section>
     );

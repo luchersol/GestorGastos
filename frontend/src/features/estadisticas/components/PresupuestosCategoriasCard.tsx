@@ -1,4 +1,8 @@
 import type { PresupuestoCategoria } from "../services/estadisticasService";
+import {
+    SensitiveRegion,
+    SensitiveValue
+} from "../../../components/common/SensitiveData";
 
 import "./PresupuestosCategoriasCard.css";
 
@@ -111,41 +115,47 @@ function PresupuestosCategoriasCard({
                                     />
                                     <strong>{presupuesto.nombre}</strong>
                                     <span>
-                                        {formatoEuro.format(
-                                            presupuesto.gastoMes
-                                        )}{" "}
-                                        de{" "}
-                                        {formatoEuro.format(
-                                            presupuesto.limiteMensual
-                                        )}
+                                        <SensitiveValue>
+                                            {formatoEuro.format(
+                                                presupuesto.gastoMes
+                                            )}{" "}
+                                            de{" "}
+                                            {formatoEuro.format(
+                                                presupuesto.limiteMensual
+                                            )}
+                                        </SensitiveValue>
                                     </span>
                                 </div>
-                                <div
-                                    className="monthly-budget-track"
-                                    role="progressbar"
-                                    aria-label={`Gasto de ${presupuesto.nombre}`}
-                                    aria-valuemin={0}
-                                    aria-valuemax={100}
-                                    aria-valuenow={porcentaje}
-                                >
-                                    <span
-                                        style={{
-                                            width: `${porcentaje}%`,
-                                            backgroundColor:
-                                                excedido
-                                                    ? undefined
-                                                    : presupuesto.color ?? undefined
-                                        }}
-                                    />
-                                </div>
+                                <SensitiveRegion>
+                                    <div
+                                        className="monthly-budget-track"
+                                        role="progressbar"
+                                        aria-label={`Gasto de ${presupuesto.nombre}`}
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={porcentaje}
+                                    >
+                                        <span
+                                            style={{
+                                                width: `${porcentaje}%`,
+                                                backgroundColor:
+                                                    excedido
+                                                        ? undefined
+                                                        : presupuesto.color ?? undefined
+                                            }}
+                                        />
+                                    </div>
+                                </SensitiveRegion>
                                 <p
                                     className={`monthly-budget-status ${
                                         excedido ? "monthly-budget-status-over" : ""
                                     }`}
                                 >
-                                    {excedido
-                                        ? `Te has excedido en ${formatoEuro.format(presupuesto.excedido)}`
-                                        : `Te quedan ${formatoEuro.format(presupuesto.disponible)} para llegar al límite`}
+                                    <SensitiveValue>
+                                        {excedido
+                                            ? `Te has excedido en ${formatoEuro.format(presupuesto.excedido)}`
+                                            : `Te quedan ${formatoEuro.format(presupuesto.disponible)} para llegar al límite`}
+                                    </SensitiveValue>
                                 </p>
                             </article>
                         );

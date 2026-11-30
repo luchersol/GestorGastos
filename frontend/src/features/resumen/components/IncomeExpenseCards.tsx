@@ -1,4 +1,6 @@
 
+import { SensitiveValue } from "../../../components/common/SensitiveData";
+
 interface Props {
     ingresos: number;
     gastos: number;
@@ -14,13 +16,21 @@ function IncomeExpenseCards({ ingresos, gastos }: Props) {
         <>
             <article className="summary-card income-card">
                 <span>Ingresos</span>
-                <strong>{formatoImporte.format(ingresos)}</strong>
+                <strong>
+                    <SensitiveValue>
+                        {formatoImporte.format(ingresos)}
+                    </SensitiveValue>
+                </strong>
                 <small>Total de ingresos del periodo</small>
             </article>
 
             <article className="summary-card expense-card">
                 <span>Gastos</span>
-                <strong>{formatoImporte.format(gastos)}</strong>
+                <strong>
+                    <SensitiveValue>
+                        {formatoImporte.format(gastos)}
+                    </SensitiveValue>
+                </strong>
                 <small>Total de gastos del periodo</small>
             </article>
         </>

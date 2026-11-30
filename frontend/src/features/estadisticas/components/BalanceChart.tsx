@@ -8,6 +8,7 @@ import {
     CartesianGrid,
     Tooltip
 } from "recharts";
+import { SensitiveChart } from "../../../components/common/SensitiveData";
 
 export interface BalanceMensual {
     mes: string;
@@ -33,7 +34,7 @@ function BalanceChart({ datos }: Props) {
                     No hay datos suficientes para mostrar la evolución.
                 </p>
             ) : (
-                <div className="chart-container">
+                <SensitiveChart className="chart-container">
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={datos}>
                             <CartesianGrid strokeDasharray="3 3" />
@@ -56,7 +57,7 @@ function BalanceChart({ datos }: Props) {
                             />
                         </LineChart>
                     </ResponsiveContainer>
-                </div>
+                </SensitiveChart>
             )}
         </section>
     );

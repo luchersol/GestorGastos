@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Categoria } from "../../../types/Categoria";
 import type { TipoMovimiento } from "../../../types/Movimiento";
 import FormField from "../../../components/forms/FormField";
+import { SensitiveRegion } from "../../../components/common/SensitiveData";
 
 
 interface CategoriaFormProps {
@@ -68,17 +69,19 @@ function CategoriaForm({
                     htmlFor="categoria-limite-mensual"
                     label="Límite mensual de gasto"
                 >
-                    <input
-                        id="categoria-limite-mensual"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={limiteMensual}
-                        onChange={(event) =>
-                            setLimiteMensual(event.target.value)
-                        }
-                        placeholder="Sin límite"
-                    />
+                    <SensitiveRegion className="form-sensitive-placeholder">
+                        <input
+                            id="categoria-limite-mensual"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={limiteMensual}
+                            onChange={(event) =>
+                                setLimiteMensual(event.target.value)
+                            }
+                            placeholder="Sin límite"
+                        />
+                    </SensitiveRegion>
                     <small className="form-field-hint">
                         Déjalo vacío si no quieres establecer un límite.
                     </small>

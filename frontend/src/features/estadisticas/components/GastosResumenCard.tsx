@@ -1,4 +1,5 @@
 import type { ResumenGastos } from "../services/estadisticasService";
+import { SensitiveValue } from "../../../components/common/SensitiveData";
 
 interface Props {
     datos: ResumenGastos;
@@ -16,7 +17,11 @@ function GastosResumenCard({ datos }: Props) {
             <div className="statistics-summary-grid">
                 <div className="statistics-summary-item">
                     <span>Gasto total</span>
-                    <strong>{formatoEuro.format(datos.totalGastos)}</strong>
+                    <strong>
+                        <SensitiveValue>
+                            {formatoEuro.format(datos.totalGastos)}
+                        </SensitiveValue>
+                    </strong>
                 </div>
                 <div className="statistics-summary-item">
                     <span>Gastos registrados</span>
@@ -27,24 +32,32 @@ function GastosResumenCard({ datos }: Props) {
                 <div className="statistics-summary-item">
                     <span>Media por movimiento</span>
                     <strong>
-                        {formatoEuro.format(datos.gastoMedioPorMovimiento)}
+                        <SensitiveValue>
+                            {formatoEuro.format(datos.gastoMedioPorMovimiento)}
+                        </SensitiveValue>
                     </strong>
                 </div>
                 <div className="statistics-summary-item">
                     <span>Media mensual</span>
                     <strong>
-                        {formatoEuro.format(datos.gastoMedioMensual)}
+                        <SensitiveValue>
+                            {formatoEuro.format(datos.gastoMedioMensual)}
+                        </SensitiveValue>
                     </strong>
                     <small>En meses con movimientos registrados</small>
                 </div>
                 <div className="statistics-summary-item">
                     <span>Mes con mayor gasto</span>
                     <strong className="statistics-summary-month">
-                        {datos.mesMayorGasto ?? "Sin gastos"}
+                        <SensitiveValue>
+                            {datos.mesMayorGasto ?? "Sin gastos"}
+                        </SensitiveValue>
                     </strong>
                     {datos.mesMayorGasto && (
                         <small>
-                            {formatoEuro.format(datos.importeMesMayorGasto)}
+                            <SensitiveValue>
+                                {formatoEuro.format(datos.importeMesMayorGasto)}
+                            </SensitiveValue>
                         </small>
                     )}
                 </div>

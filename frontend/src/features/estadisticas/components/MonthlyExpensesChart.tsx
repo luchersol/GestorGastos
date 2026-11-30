@@ -10,6 +10,10 @@ import {
 } from "recharts";
 
 import type { GastoDiario } from "../services/estadisticasService";
+import {
+    SensitiveRegion,
+    SensitiveValue
+} from "../../../components/common/SensitiveData";
 
 import "./MonthlyExpensesChart.css";
 
@@ -100,14 +104,16 @@ function MonthlyExpensesChart({
                         <>
                             Día con más gastos:{" "}
                             <strong>
-                                {new Intl.DateTimeFormat("es-ES", {
-                                    day: "numeric",
-                                    month: "long"
-                                }).format(
-                                    new Date(`${diaMayorGasto.fecha}T12:00:00`)
-                                )}
-                                {" · "}
-                                {formatoEuro.format(diaMayorGasto.importe)}
+                                <SensitiveValue>
+                                    {new Intl.DateTimeFormat("es-ES", {
+                                        day: "numeric",
+                                        month: "long"
+                                    }).format(
+                                        new Date(`${diaMayorGasto.fecha}T12:00:00`)
+                                    )}
+                                    {" · "}
+                                    {formatoEuro.format(diaMayorGasto.importe)}
+                                </SensitiveValue>
                             </strong>
                         </>
                     )
@@ -123,58 +129,60 @@ function MonthlyExpensesChart({
                         No hay gastos registrados en este mes.
                     </p>
                 ) : (
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={datos}>
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis
-                                dataKey="fecha"
-                                tickFormatter={fecha =>
-                                    String(
-                                        new Date(`${fecha}T12:00:00`).getDate()
-                                    )
-                                }
-                                minTickGap={12}
-                            />
-                            <YAxis
-                                width={84}
-                                tickMargin={8}
-                                tick={{ fontSize: 12 }}
-                                tickFormatter={valor =>
-                                    `${formatoEuroEje.format(Number(valor))} €`
-                                }
-                            />
-                            <Tooltip
-                                labelFormatter={fecha =>
-                                    new Intl.DateTimeFormat("es-ES", {
-                                        day: "numeric",
-                                        month: "long"
-                                    }).format(
-                                        new Date(`${fecha}T12:00:00`)
-                                    )
-                                }
-                                formatter={valor =>
-                                    formatoEuro.format(Number(valor))
-                                }
-                            />
-                            <Bar
-                                dataKey="importe"
-                                name="Gasto"
-                                radius={[4, 4, 0, 0]}
-                            >
-                                {datos.map(gasto => (
-                                    <Cell
-                                        key={gasto.fecha}
-                                        fill={
-                                            gasto.importe ===
-                                            diaMayorGasto.importe
-                                                ? "var(--color-expense)"
-                                                : "var(--color-primary)"
-                                        }
-                                    />
-                                ))}
-                            </Bar>
-                        </BarChart>
-                    </ResponsiveContainer>
+                    <SensitiveRegion>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={datos}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis
+                                    dataKey="fecha"
+                                    tickFormatter={fecha =>
+                                        String(
+                                            new Date(`${fecha}T12:00:00`).getDate()
+                                        )
+                                    }
+                                    minTickGap={12}
+                                />
+                                <YAxis
+                                    width={84}
+                                    tickMargin={8}
+                                    tick={{ fontSize: 12 }}
+                                    tickFormatter={valor =>
+                                        `${formatoEuroEje.format(Number(valor))} €`
+                                    }
+                                />
+                                <Tooltip
+                                    labelFormatter={fecha =>
+                                        new Intl.DateTimeFormat("es-ES", {
+                                            day: "numeric",
+                                            month: "long"
+                                        }).format(
+                                            new Date(`${fecha}T12:00:00`)
+                                        )
+                                    }
+                                    formatter={valor =>
+                                        formatoEuro.format(Number(valor))
+                                    }
+                                />
+                                <Bar
+                                    dataKey="importe"
+                                    name="Gasto"
+                                    radius={[4, 4, 0, 0]}
+                                >
+                                    {datos.map(gasto => (
+                                        <Cell
+                                            key={gasto.fecha}
+                                            fill={
+                                                gasto.importe ===
+                                                diaMayorGasto.importe
+                                                    ? "var(--color-expense)"
+                                                    : "var(--color-primary)"
+                                            }
+                                        />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </SensitiveRegion>
                 )}
             </div>
         </section>

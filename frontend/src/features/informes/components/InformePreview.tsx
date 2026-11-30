@@ -1,4 +1,5 @@
 import type { TipoMovimiento } from "../../../types/Movimiento";
+import { SensitiveValue } from "../../../components/common/SensitiveData";
 import InformeStatisticsPreview from "./InformeStatisticsPreview";
 import type {
     EstadisticaInforme,
@@ -66,12 +67,22 @@ function tablaMovimientos(
                                             : "Ingreso"}
                                     </td>
                                 )}
-                                <td>{movimiento.concepto}</td>
+                                <td>
+                                    <SensitiveValue>
+                                        {movimiento.concepto}
+                                    </SensitiveValue>
+                                </td>
                                 <td>{movimiento.categoriaNombre}</td>
                                 <td className="pdf-report-number">
-                                    {formatoEuro.format(movimiento.importe)}
+                                    <SensitiveValue>
+                                        {formatoEuro.format(movimiento.importe)}
+                                    </SensitiveValue>
                                 </td>
-                                <td>{movimiento.observaciones || "—"}</td>
+                                <td>
+                                    <SensitiveValue>
+                                        {movimiento.observaciones || "—"}
+                                    </SensitiveValue>
+                                </td>
                             </tr>
                         ))
                     )}
@@ -202,21 +213,27 @@ function InformePreview({
                             <div>
                                 <span>Ingresos</span>
                                 <strong className="income-text">
-                                    {formatoEuro.format(totalIngresos)}
+                                    <SensitiveValue>
+                                        {formatoEuro.format(totalIngresos)}
+                                    </SensitiveValue>
                                 </strong>
                             </div>
                             <div>
                                 <span>Gastos</span>
                                 <strong className="expense-text">
-                                    {formatoEuro.format(totalGastos)}
+                                    <SensitiveValue>
+                                        {formatoEuro.format(totalGastos)}
+                                    </SensitiveValue>
                                 </strong>
                             </div>
                             <div>
                                 <span>Balance</span>
                                 <strong>
-                                    {formatoEuro.format(
-                                        totalIngresos - totalGastos
-                                    )}
+                                    <SensitiveValue>
+                                        {formatoEuro.format(
+                                            totalIngresos - totalGastos
+                                        )}
+                                    </SensitiveValue>
                                 </strong>
                             </div>
                             <div>
@@ -299,25 +316,33 @@ function InformePreview({
                                                     {categoria.limiteMensual ===
                                                     null
                                                         ? "—"
-                                                        : formatoEuro.format(
-                                                              categoria.limiteMensual
-                                                          )}
+                                                        : (
+                                                            <SensitiveValue>
+                                                                {formatoEuro.format(
+                                                                    categoria.limiteMensual
+                                                                )}
+                                                            </SensitiveValue>
+                                                        )}
                                                 </td>
                                                 <td className="pdf-report-number">
-                                                    {formatoEuro.format(
-                                                        obtenerTotalCategoria(
-                                                            categoria.id,
-                                                            "GASTO"
-                                                        )
-                                                    )}
+                                                    <SensitiveValue>
+                                                        {formatoEuro.format(
+                                                            obtenerTotalCategoria(
+                                                                categoria.id,
+                                                                "GASTO"
+                                                            )
+                                                        )}
+                                                    </SensitiveValue>
                                                 </td>
                                                 <td className="pdf-report-number">
-                                                    {formatoEuro.format(
-                                                        obtenerTotalCategoria(
-                                                            categoria.id,
-                                                            "INGRESO"
-                                                        )
-                                                    )}
+                                                    <SensitiveValue>
+                                                        {formatoEuro.format(
+                                                            obtenerTotalCategoria(
+                                                                categoria.id,
+                                                                "INGRESO"
+                                                            )
+                                                        )}
+                                                    </SensitiveValue>
                                                 </td>
                                             </tr>
                                         ))

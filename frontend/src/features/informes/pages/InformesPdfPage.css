@@ -163,7 +163,7 @@
     margin: 0;
     appearance: none;
     place-content: center;
-    border: 1.5px solid #c5cbda;
+    border: 1.5px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-surface);
     cursor: pointer;
@@ -456,7 +456,7 @@
     width: 19px;
     height: 19px;
     place-items: center;
-    border: 1.5px solid #c5cbda;
+    border: 1.5px solid var(--color-border);
     border-radius: 6px;
     background: var(--color-surface);
     transition: background 0.15s ease, border-color 0.15s ease;
@@ -703,6 +703,11 @@
     font-size: 12px;
 }
 
+.pdf-report-bar-placeholder {
+    grid-column: 1 / -1;
+    min-height: 24px;
+}
+
 .pdf-report-category-bar > span {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -829,6 +834,7 @@
     .pdf-report-preview {
         overflow: visible !important;
         padding: 0 !important;
+        background: white !important;
         border: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;

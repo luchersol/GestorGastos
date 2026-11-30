@@ -1,4 +1,8 @@
 import type { EstadisticaInforme } from "../services/plantillaInformeService";
+import {
+    SensitiveRegion,
+    SensitiveValue
+} from "../../../components/common/SensitiveData";
 
 interface Props {
     estadisticas: EstadisticaInforme[];
@@ -52,11 +56,13 @@ function InformeStatisticsPreview({
                     <div>
                         <span>Gasto medio por movimiento</span>
                         <strong>
-                            {formatoEuro.format(
-                                numeroGastos > 0
-                                    ? totalGastos / numeroGastos
-                                    : 0
-                            )}
+                            <SensitiveValue>
+                                {formatoEuro.format(
+                                    numeroGastos > 0
+                                        ? totalGastos / numeroGastos
+                                        : 0
+                                )}
+                            </SensitiveValue>
                         </strong>
                     </div>
                 </div>
@@ -67,13 +73,17 @@ function InformeStatisticsPreview({
                     <div>
                         <span>Día de mayor gasto</span>
                         <strong>
-                            {fechaMayorGasto
-                                ? formatearFecha(fechaMayorGasto)
-                                : "Sin gastos"}
+                            <SensitiveValue>
+                                {fechaMayorGasto
+                                    ? formatearFecha(fechaMayorGasto)
+                                    : "Sin gastos"}
+                            </SensitiveValue>
                         </strong>
                         {fechaMayorGasto && (
                             <small>
-                                {formatoEuro.format(importeMayorGasto)}
+                                <SensitiveValue>
+                                    {formatoEuro.format(importeMayorGasto)}
+                                </SensitiveValue>
                             </small>
                         )}
                     </div>
@@ -88,29 +98,33 @@ function InformeStatisticsPreview({
                     ) : (
                         <div className="pdf-report-category-bars">
                             {gastosPorDia.map(([fecha, importe]) => (
-                                <div
-                                    className="pdf-report-category-bar"
+                                <SensitiveRegion
+                                    className="pdf-report-bar-placeholder"
                                     key={fecha}
                                 >
-                                    <span>{formatearFecha(fecha)}</span>
-                                    <div>
-                                        <i
-                                            style={{
-                                                width: `${Math.max(
-                                                    3,
-                                                    maximoGastoDiario > 0
-                                                        ? (importe /
-                                                              maximoGastoDiario) *
-                                                              100
-                                                        : 0
-                                                )}%`
-                                            }}
-                                        />
+                                    <div className="pdf-report-category-bar">
+                                        <span>{formatearFecha(fecha)}</span>
+                                        <div>
+                                            <i
+                                                style={{
+                                                    width: `${Math.max(
+                                                        3,
+                                                        maximoGastoDiario > 0
+                                                            ? (importe /
+                                                                  maximoGastoDiario) *
+                                                                  100
+                                                            : 0
+                                                    )}%`
+                                                }}
+                                            />
+                                        </div>
+                                        <strong>
+                                            <SensitiveValue>
+                                                {formatoEuro.format(importe)}
+                                            </SensitiveValue>
+                                        </strong>
                                     </div>
-                                    <strong>
-                                        {formatoEuro.format(importe)}
-                                    </strong>
-                                </div>
+                                </SensitiveRegion>
                             ))}
                         </div>
                     )}
@@ -146,18 +160,24 @@ function InformeStatisticsPreview({
                                             )}
                                         </td>
                                         <td className="pdf-report-number">
-                                            {formatoEuro.format(
-                                                totales.ingresos
-                                            )}
+                                            <SensitiveValue>
+                                                {formatoEuro.format(
+                                                    totales.ingresos
+                                                )}
+                                            </SensitiveValue>
                                         </td>
                                         <td className="pdf-report-number">
-                                            {formatoEuro.format(totales.gastos)}
+                                            <SensitiveValue>
+                                                {formatoEuro.format(totales.gastos)}
+                                            </SensitiveValue>
                                         </td>
                                         <td className="pdf-report-number">
-                                            {formatoEuro.format(
-                                                totales.ingresos -
-                                                    totales.gastos
-                                            )}
+                                            <SensitiveValue>
+                                                {formatoEuro.format(
+                                                    totales.ingresos -
+                                                        totales.gastos
+                                                )}
+                                            </SensitiveValue>
                                         </td>
                                     </tr>
                                 ))
@@ -172,29 +192,33 @@ function InformeStatisticsPreview({
                     <div className="pdf-report-category-bars">
                         <h4>Gastos por categoría</h4>
                         {gastosPorCategoria.slice(0, 10).map(categoria => (
-                            <div
-                                className="pdf-report-category-bar"
+                            <SensitiveRegion
+                                className="pdf-report-bar-placeholder"
                                 key={categoria.id}
                             >
-                                <span>{categoria.nombre}</span>
-                                <div>
-                                    <i
-                                        style={{
-                                            width: `${Math.max(
-                                                3,
-                                                maximoGastoCategoria > 0
-                                                    ? (categoria.importe /
-                                                          maximoGastoCategoria) *
-                                                          100
-                                                    : 0
-                                            )}%`
-                                        }}
-                                    />
+                                <div className="pdf-report-category-bar">
+                                    <span>{categoria.nombre}</span>
+                                    <div>
+                                        <i
+                                            style={{
+                                                width: `${Math.max(
+                                                    3,
+                                                    maximoGastoCategoria > 0
+                                                        ? (categoria.importe /
+                                                              maximoGastoCategoria) *
+                                                              100
+                                                        : 0
+                                                )}%`
+                                            }}
+                                        />
+                                    </div>
+                                    <strong>
+                                        <SensitiveValue>
+                                            {formatoEuro.format(categoria.importe)}
+                                        </SensitiveValue>
+                                    </strong>
                                 </div>
-                                <strong>
-                                    {formatoEuro.format(categoria.importe)}
-                                </strong>
-                            </div>
+                            </SensitiveRegion>
                         ))}
                     </div>
                 )}

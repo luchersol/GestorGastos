@@ -85,7 +85,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: white;
+    background: var(--color-surface);
     content: "";
     transition: transform 0.2s ease;
 }

@@ -1,4 +1,6 @@
 
+import { SensitiveValue } from "../../../components/common/SensitiveData";
+
 interface Props {
     balance: number;
 }
@@ -16,7 +18,9 @@ function BalanceCard({ balance }: Props) {
             <span>Balance</span>
 
             <strong className={positivo ? "income-text" : "expense-text"}>
-                {formatoImporte.format(balance)}
+                <SensitiveValue>
+                    {formatoImporte.format(balance)}
+                </SensitiveValue>
             </strong>
 
             <small>

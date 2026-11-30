@@ -194,13 +194,13 @@
 }
 
 .backup-valid {
-    color: #15803d;
-    background: rgba(34, 197, 94, 0.12);
+    color: var(--color-success-text);
+    background: var(--color-success-background);
 }
 
 .backup-invalid {
-    color: #dc2626;
-    background: rgba(239, 68, 68, 0.12);
+    color: var(--color-error-text);
+    background: var(--color-error-background);
 }
 
 /* BOTONES DE ICONOS */
@@ -229,8 +229,8 @@
 }
 
 .backup-delete-button:hover:not(:disabled) {
-    color: #dc2626;
-    border-color: #dc2626;
+    color: var(--color-expense);
+    border-color: var(--color-expense);
 }
 
 /* VACÍO Y CARGA */

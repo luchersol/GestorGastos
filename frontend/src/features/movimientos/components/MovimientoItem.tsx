@@ -1,5 +1,6 @@
 
 import type { Movimiento } from "../../../types/Movimiento";
+import { SensitiveValue } from "../../../components/common/SensitiveData";
 
 interface Props {
     movimiento: Movimiento;
@@ -34,7 +35,11 @@ function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
                 </div>
 
                 <div>
-                    <strong>{movimiento.concepto}</strong>
+                    <strong>
+                        <SensitiveValue>
+                            {movimiento.concepto}
+                        </SensitiveValue>
+                    </strong>
                     <span>
                         {movimiento.categoriaNombre ??
                             movimiento.categoria?.nombre ??
@@ -49,7 +54,9 @@ function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
             </span>
 
             <strong className={esIngreso ? "income-text" : "expense-text"}>
-                {esIngreso ? "+" : "−"}{importe}
+                <SensitiveValue>
+                    {esIngreso ? "+" : "−"}{importe}
+                </SensitiveValue>
             </strong>
 
             {onEditar && (

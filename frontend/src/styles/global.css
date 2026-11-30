@@ -61,10 +61,33 @@ ul {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #C9CED9;
+    background: var(--color-scrollbar);
     border-radius: 10px;
 }
 
 ::-webkit-scrollbar-track {
     background: transparent;
+}
+
+.recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text {
+    fill: var(--color-text-secondary);
+    color: var(--color-text-secondary) !important;
+}
+
+.recharts-cartesian-axis-line,
+.recharts-cartesian-grid line {
+    stroke: var(--color-border);
+}
+
+.recharts-default-tooltip {
+    border-color: var(--color-border) !important;
+    background-color: var(--color-surface) !important;
+}
+
+.recharts-tooltip-label,
+.recharts-tooltip-item,
+.recharts-tooltip-item-name,
+.recharts-tooltip-item-value {
+    color: var(--color-text) !important;
 }

@@ -1,5 +1,6 @@
 
 import type { FiltrosMovimiento } from "../hooks/useMovimientos";
+import { usePrivacy } from "../../../contexts/usePrivacy";
 
 interface Props {
     filtros: FiltrosMovimiento;
@@ -17,6 +18,8 @@ function MovimientoFilters({
     aplicarFiltros,
     limpiarFiltros
 }: Props) {
+    const { ocultarDatos } = usePrivacy();
+
     return (
         <form
             className="movement-filters"
@@ -75,7 +78,7 @@ function MovimientoFilters({
             </label>
 
             <input
-                type="search"
+                type={ocultarDatos ? "password" : "search"}
                 placeholder="Buscar concepto..."
                 value={filtros.busqueda}
                 onChange={(e) =>

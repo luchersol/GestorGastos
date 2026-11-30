@@ -9,6 +9,7 @@ import {
 } from "recharts";
 
 import type { GastoPorCategoria } from "../services/estadisticasService";
+import { SensitiveChart } from "../../../components/common/SensitiveData";
 
 import "./CategoryChart.css";
 
@@ -26,7 +27,7 @@ function CategoryChart({ datos }: Props) {
                     No hay gastos categorizados para mostrar.
                 </p>
             ) : (
-                <div className="chart-container">
+                <SensitiveChart className="chart-container">
                     <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                             <Pie
@@ -58,7 +59,7 @@ function CategoryChart({ datos }: Props) {
                             />
                         </PieChart>
                     </ResponsiveContainer>
-                </div>
+                </SensitiveChart>
             )}
         </section>
     );
