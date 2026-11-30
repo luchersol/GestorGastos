@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Categoria } from "../../../types/Categoria";
 import type { TipoMovimiento } from "../../../types/Movimiento";
+import FormField from "../../../components/forms/FormField";
 
 
 interface CategoriaFormProps {
@@ -45,11 +46,11 @@ function CategoriaForm({
 
     return (
         <form className="category-form" onSubmit={handleSubmit}>
-            <div className="form-field">
-                <label htmlFor="categoria-nombre">
-                    Nombre
-                </label>
-
+            <FormField
+                className="form-field"
+                htmlFor="categoria-nombre"
+                label="Nombre"
+            >
                 <input
                     id="categoria-nombre"
                     type="text"
@@ -59,13 +60,14 @@ function CategoriaForm({
                     maxLength={60}
                     required
                 />
-            </div>
+            </FormField>
 
             {tipo === "GASTO" && (
-                <div className="form-field">
-                    <label htmlFor="categoria-limite-mensual">
-                        Límite mensual de gasto
-                    </label>
+                <FormField
+                    className="form-field"
+                    htmlFor="categoria-limite-mensual"
+                    label="Límite mensual de gasto"
+                >
                     <input
                         id="categoria-limite-mensual"
                         type="number"
@@ -80,7 +82,7 @@ function CategoriaForm({
                     <small className="form-field-hint">
                         Déjalo vacío si no quieres establecer un límite.
                     </small>
-                </div>
+                </FormField>
             )}
 
             <div className="form-field">
@@ -106,11 +108,11 @@ function CategoriaForm({
                 )}
             </div>
 
-            <div className="form-field">
-                <label htmlFor="categoria-color">
-                    Color
-                </label>
-
+            <FormField
+                className="form-field"
+                htmlFor="categoria-color"
+                label="Color"
+            >
                 <div className="color-input">
                     <input
                         id="categoria-color"
@@ -121,7 +123,7 @@ function CategoriaForm({
 
                     <span>{color.toUpperCase()}</span>
                 </div>
-            </div>
+            </FormField>
 
             <div className="form-actions">
                 <button

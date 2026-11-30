@@ -173,6 +173,7 @@ function MovimientosPage() {
 
             {tipoFormulario && (
                 <MovimientoForm
+                    key={`${tipoFormulario}-${movimientoEditar?.id ?? "nuevo"}`}
                     tipo={tipoFormulario}
                     movimiento={movimientoEditar}
                     onCerrar={cerrarFormulario}

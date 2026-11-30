@@ -14,6 +14,10 @@ import DailyBalanceChart from "../components/DailyBalanceChart";
 import GastosResumenCard from "../components/GastosResumenCard";
 import MonthlyExpensesChart from "../components/MonthlyExpensesChart";
 import PresupuestosCategoriasCard from "../components/PresupuestosCategoriasCard";
+import StatisticsPageControls, {
+    type ModoVisualizacion,
+    type SeccionEstadisticas
+} from "../components/StatisticsPageControls";
 
 import estadisticasService, {
     type BalanceDiario,
@@ -23,8 +27,6 @@ import estadisticasService, {
 } from "../services/estadisticasService";
 
 import "./EstadisticasPage.css";
-
-type SeccionEstadisticas = "resumen" | "gastos" | "balance" | "todas";
 
 function obtenerMesActual() {
     const ahora = new Date();
@@ -53,7 +55,7 @@ function EstadisticasPage() {
         importeMesMayorGasto: 0
     });
     const [modoVisualizacion, setModoVisualizacion] =
-        useState<"grid" | "list" | "carousel">("grid");
+        useState<ModoVisualizacion>("grid");
     const [seccionActiva, setSeccionActiva] =
         useState<SeccionEstadisticas>("resumen");
     const [indiceCarrusel, setIndiceCarrusel] = useState(0);
@@ -338,94 +340,14 @@ function EstadisticasPage() {
 
             </div>
 
-            <nav
-                className="statistics-sections"
-                aria-label="Secciones de estadísticas"
-            >
-                <button
-                    type="button"
-                    className="statistics-section-button"
-                    aria-pressed={seccionActiva === "resumen"}
-                    onClick={() => cambiarSeccion("resumen")}
-                >
-                    Resumen
-                </button>
-                <button
-                    type="button"
-                    className="statistics-section-button"
-                    aria-pressed={seccionActiva === "gastos"}
-                    onClick={() => cambiarSeccion("gastos")}
-                >
-                    Gastos
-                </button>
-                <button
-                    type="button"
-                    className="statistics-section-button"
-                    aria-pressed={seccionActiva === "balance"}
-                    onClick={() => cambiarSeccion("balance")}
-                >
-                    Balance
-                </button>
-                <button
-                    type="button"
-                    className="statistics-section-button"
-                    aria-pressed={seccionActiva === "todas"}
-                    onClick={() => cambiarSeccion("todas")}
-                >
-                    Todas
-                </button>
-            </nav>
-
-            <div className="statistics-layout-toolbar">
-                <span>Visualizar como</span>
-                <div
-                    className="statistics-view-controls"
-                    role="group"
-                    aria-label="Modo de visualización de estadísticas"
-                >
-                    <button
-                        type="button"
-                        className="button button-secondary statistics-view-button"
-                        aria-pressed={modoVisualizacion === "grid"}
-                        onClick={() => setModoVisualizacion("grid")}
-                    >
-                        Cuadrícula
-                    </button>
-                    <button
-                        type="button"
-                        className="button button-secondary statistics-view-button"
-                        aria-pressed={modoVisualizacion === "list"}
-                        onClick={() => setModoVisualizacion("list")}
-                    >
-                        Listado
-                    </button>
-                    <button
-                        type="button"
-                        className="button button-secondary statistics-view-button"
-                        aria-pressed={modoVisualizacion === "carousel"}
-                        onClick={() => setModoVisualizacion("carousel")}
-                    >
-                        Carrusel
-                    </button>
-                </div>
-                <label className="statistics-month-sync">
-                    <span className="statistics-month-sync-copy">
-                        <strong>Sincronizar meses</strong>
-                        <small>Usar el mismo mes en ambas gráficas</small>
-                    </span>
-                    <input
-                        type="checkbox"
-                        checked={mesesSincronizados}
-                        onChange={event =>
-                            cambiarSincronizacionMeses(event.target.checked)
-                        }
-                    />
-                    <span
-                        className="statistics-month-sync-switch"
-                        aria-hidden="true"
-                    />
-                </label>
-            </div>
+            <StatisticsPageControls
+                seccionActiva={seccionActiva}
+                modoVisualizacion={modoVisualizacion}
+                mesesSincronizados={mesesSincronizados}
+                onCambiarSeccion={cambiarSeccion}
+                onCambiarModo={setModoVisualizacion}
+                onCambiarSincronizacion={cambiarSincronizacionMeses}
+            />
 
             {modoVisualizacion === "carousel" ? (
                 <div className="statistics-carousel">

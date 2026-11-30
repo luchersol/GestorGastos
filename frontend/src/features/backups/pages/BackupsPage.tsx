@@ -17,7 +17,7 @@ function BackupPage() {
 
     const [backups, setBackups] = useState<Backup[]>([]);
 
-    const [cargando, setCargando] = useState(false);
+    const [cargando, setCargando] = useState(true);
     const [creando, setCreando] = useState(false);
 
     const [validando, setValidando] = useState<string | null>(null);
@@ -41,10 +41,12 @@ function BackupPage() {
             ?? "Se ha producido un error inesperado.";
     };
 
-    const cargarBackups = useCallback(async () => {
+    const cargarBackups = useCallback(async (cargaInicial = false) => {
 
-        setCargando(true);
-        setError(null);
+        if (!cargaInicial) {
+            setCargando(true);
+            setError(null);
+        }
 
         try {
 
@@ -64,9 +66,11 @@ function BackupPage() {
     }, []);
 
     useEffect(() => {
+        async function cargarDatosIniciales() {
+            await cargarBackups(true);
+        }
 
-        cargarBackups();
-
+        void cargarDatosIniciales();
     }, [cargarBackups]);
 
     // CREAR BACKUP

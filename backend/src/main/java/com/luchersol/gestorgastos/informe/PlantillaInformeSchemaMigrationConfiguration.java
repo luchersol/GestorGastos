@@ -38,9 +38,7 @@ class PlantillaInformeSchemaMigrationConfiguration {
     }
 
     @Bean
-    PlantillaInformeSchemaMigrator plantillaInformeSchemaMigrator(
-        DataSource dataSource
-    ) {
+    PlantillaInformeSchemaMigrator plantillaInformeSchemaMigrator(DataSource dataSource) {
         return new PlantillaInformeSchemaMigrator(dataSource);
     }
 }

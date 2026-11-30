@@ -5,8 +5,10 @@ import type { FormEvent } from "react";
 import type { TipoMovimiento, Movimiento } from "../../../types/Movimiento";
 import type { Categoria } from "../../../types/Categoria";
 
+import FormField from "../../../components/forms/FormField";
 import movimientoService from "../services/movimientoService";
 import categoriaService from "../../categorias/services/categoriaService";
+import MovimientoCategoriaField from "./MovimientoCategoriaField";
 
 import "./MovimientoForm.css";
 
@@ -96,31 +98,6 @@ function MovimientoForm({
         cargarCategorias();
 
     }, [tipo]);
-
-    // Actualizar los campos cuando cambia el movimiento
-    useEffect(() => {
-
-        setConcepto(movimiento?.concepto ?? "");
-
-        setImporte(
-            movimiento?.importe?.toString() ?? ""
-        );
-
-        setFecha(
-            movimiento?.fecha ?? new Date().toISOString().split("T")[0]
-        );
-
-        setCategoriaId(
-            movimiento?.categoria?.id?.toString() ?? ""
-        );
-
-        setObservaciones(
-            movimiento?.observaciones ?? ""
-        );
-
-        setError("");
-
-    }, [movimiento, tipo]);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 
@@ -233,12 +210,11 @@ function MovimientoForm({
 
                 <form onSubmit={handleSubmit}>
 
-                    <div className="form-group">
-
-                        <label htmlFor="concepto">
-                            Concepto
-                        </label>
-
+                    <FormField
+                        className="form-group"
+                        htmlFor="concepto"
+                        label="Concepto"
+                    >
                         <input
                             id="concepto"
                             type="text"
@@ -248,16 +224,15 @@ function MovimientoForm({
                             required
                         />
 
-                    </div>
+                    </FormField>
 
                     <div className="form-row">
 
-                        <div className="form-group">
-
-                            <label htmlFor="importe">
-                                Importe (€)
-                            </label>
-
+                        <FormField
+                            className="form-group"
+                            htmlFor="importe"
+                            label="Importe (€)"
+                        >
                             <input
                                 id="importe"
                                 type="number"
@@ -269,14 +244,13 @@ function MovimientoForm({
                                 required
                             />
 
-                        </div>
+                        </FormField>
 
-                        <div className="form-group">
-
-                            <label htmlFor="fecha">
-                                Fecha
-                            </label>
-
+                        <FormField
+                            className="form-group"
+                            htmlFor="fecha"
+                            label="Fecha"
+                        >
                             <input
                                 id="fecha"
                                 type="date"
@@ -285,78 +259,27 @@ function MovimientoForm({
                                 required
                             />
 
-                        </div>
+                        </FormField>
 
                     </div>
 
-                    <div className="form-group">
+                    <MovimientoCategoriaField
+                        categorias={categorias}
+                        categoriaId={categoriaId}
+                        cargando={cargandoCategorias}
+                        error={errorCategorias}
+                        sinCategorias={sinCategorias}
+                        categoriaActualArchivada={
+                            movimientoTieneCategoriaArchivada
+                        }
+                        onCambiar={setCategoriaId}
+                    />
 
-                        <label htmlFor="categoriaId">
-                            Categoría
-                        </label>
-
-                        {cargandoCategorias ? (
-
-                            <select id="categoriaId" disabled>
-                                <option>Cargando categorías...</option>
-                            </select>
-
-                        ) : errorCategorias ? (
-
-                            <p className="form-error">
-                                {errorCategorias}
-                            </p>
-
-                        ) : sinCategorias ? (
-
-                            <p className="form-error">
-                                No existen categorías disponibles para este
-                                tipo de movimiento. Crea primero una categoría.
-                            </p>
-
-                        ) : (
-
-                            <select
-                                id="categoriaId"
-                                value={categoriaId}
-                                onChange={e => setCategoriaId(e.target.value)}
-                                required
-                            >
-
-                                <option value="">
-                                    Selecciona una categoría
-                                </option>
-
-                                {categorias.map(categoria => (
-
-                                    <option
-                                        key={categoria.id}
-                                        value={categoria.id}
-                                    >
-                                        {categoria.nombre}
-                                    </option>
-
-                                ))}
-
-                            </select>
-
-                        )}
-
-                        {movimientoTieneCategoriaArchivada && (
-                            <p className="form-error">
-                                La categoría de este movimiento está archivada.
-                                Elige una categoría activa para actualizarlo.
-                            </p>
-                        )}
-
-                    </div>
-
-                    <div className="form-group">
-
-                        <label htmlFor="observaciones">
-                            Observaciones
-                        </label>
-
+                    <FormField
+                        className="form-group"
+                        htmlFor="observaciones"
+                        label="Observaciones"
+                    >
                         <textarea
                             id="observaciones"
                             value={observaciones}
@@ -365,7 +288,7 @@ function MovimientoForm({
                             rows={3}
                         />
 
-                    </div>
+                    </FormField>
 
                     {error && (
                         <p className="form-error">

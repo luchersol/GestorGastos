@@ -36,10 +36,12 @@ export function useMovimientos() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const cargarMovimientos = useCallback(async () => {
+    const cargarMovimientos = useCallback(async (cargaInicial = false) => {
         try {
-            setCargando(true);
-            setError(null);
+            if (!cargaInicial) {
+                setCargando(true);
+                setError(null);
+            }
 
             const datos = await movimientoService.obtenerTodos();
             setMovimientos(datos);
@@ -52,7 +54,11 @@ export function useMovimientos() {
     }, []);
 
     useEffect(() => {
-        cargarMovimientos();
+        async function cargarDatosIniciales() {
+            await cargarMovimientos(true);
+        }
+
+        void cargarDatosIniciales();
     }, [cargarMovimientos]);
 
     const movimientosFiltrados = useMemo(() => {

@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { Download, FileText, Trash2 } from "lucide-react";
+import { FileText } from "lucide-react";
 
 import ConfirmDialog from "../../../components/common/ConfirmDialog";
+import ConfiguracionInformeForm from "../components/ConfiguracionInformeForm";
+import InformePreview from "../components/InformePreview";
+import PlantillasInformeSelector from "../components/PlantillasInformeSelector";
 import gastoService from "../../movimientos/services/gastoService";
 import ingresoService from "../../movimientos/services/ingresoService";
 import categoriaService from "../../categorias/services/categoriaService";
@@ -16,6 +19,7 @@ import type { Gasto } from "../../../types/Gasto";
 import type { Ingreso } from "../../../types/Ingreso";
 import type { Categoria } from "../../../types/Categoria";
 import type { TipoMovimiento } from "../../../types/Movimiento";
+import type { DatosInforme, MovimientoInforme } from "../types";
 
 import "./InformesPdfPage.css";
 
@@ -50,22 +54,6 @@ const estadisticasDisponibles: {
         descripcion: "Distribución del gasto por categoría."
     }
 ];
-
-interface MovimientoInforme {
-    id: number;
-    tipo: TipoMovimiento;
-    fecha: string;
-    concepto: string;
-    importe: number;
-    categoriaId: number;
-    categoriaNombre: string;
-    observaciones: string;
-}
-
-interface DatosInforme {
-    movimientos: MovimientoInforme[];
-    categorias: Categoria[];
-}
 
 const secciones: {
     id: SeccionInforme;
@@ -137,11 +125,6 @@ const PLANTILLAS_INICIALES: PlantillaInformeLegada[] = [
 ];
 
 const configuracionInicial = PLANTILLAS_INICIALES[0];
-
-const formatoEuro = new Intl.NumberFormat("es-ES", {
-    style: "currency",
-    currency: "EUR"
-});
 
 function esSeccionInforme(valor: unknown): valor is SeccionInforme {
     return valor === "resumen" ||
@@ -225,14 +208,6 @@ function leerPlantillasGuardadas(): {
     }
 }
 
-function formatearFecha(fecha: string) {
-    return new Intl.DateTimeFormat("es-ES", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-    }).format(new Date(`${fecha}T12:00:00`));
-}
-
 function dentroDelPeriodo(fecha: string, desde: string, hasta: string) {
     return (!desde || fecha >= desde) && (!hasta || fecha <= hasta);
 }
@@ -256,49 +231,6 @@ function normalizarMovimiento(
         observaciones:
             movimiento.descripcion ?? movimiento.observaciones ?? ""
     };
-}
-
-function tablaMovimientos(movimientos: MovimientoInforme[], incluirTipo: boolean) {
-    return (
-        <div className="pdf-report-table-wrap">
-            <table className="pdf-report-table">
-                <thead>
-                    <tr>
-                        <th>Fecha</th>
-                        {incluirTipo && <th>Tipo</th>}
-                        <th>Concepto</th>
-                        <th>Categoría</th>
-                        <th className="pdf-report-number">Importe</th>
-                        <th>Observaciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {movimientos.length === 0 ? (
-                        <tr>
-                            <td colSpan={incluirTipo ? 6 : 5}>
-                                No hay movimientos en el periodo seleccionado.
-                            </td>
-                        </tr>
-                    ) : (
-                        movimientos.map(movimiento => (
-                            <tr key={`${movimiento.tipo}-${movimiento.id}`}>
-                                <td>{formatearFecha(movimiento.fecha)}</td>
-                                {incluirTipo && (
-                                    <td>{movimiento.tipo === "GASTO" ? "Gasto" : "Ingreso"}</td>
-                                )}
-                                <td>{movimiento.concepto}</td>
-                                <td>{movimiento.categoriaNombre}</td>
-                                <td className="pdf-report-number">
-                                    {formatoEuro.format(movimiento.importe)}
-                                </td>
-                                <td>{movimiento.observaciones || "—"}</td>
-                            </tr>
-                        ))
-                    )}
-                </tbody>
-            </table>
-        </div>
-    );
 }
 
 function InformesPdfPage() {
@@ -722,69 +654,6 @@ function InformesPdfPage() {
         document.title = tituloAnterior;
     }
 
-    const movimientos = informe?.movimientos ?? [];
-    const gastos = movimientos.filter(movimiento => movimiento.tipo === "GASTO");
-    const ingresos = movimientos.filter(movimiento => movimiento.tipo === "INGRESO");
-    const totalGastos = gastos.reduce((total, gasto) => total + gasto.importe, 0);
-    const totalIngresos = ingresos.reduce((total, ingreso) => total + ingreso.importe, 0);
-    const totalesPorCategoria = new Map<
-        number,
-        { nombre: string; importe: number }
-    >();
-    for (const gasto of gastos) {
-        const totalActual = totalesPorCategoria.get(gasto.categoriaId);
-        totalesPorCategoria.set(gasto.categoriaId, {
-            nombre: gasto.categoriaNombre,
-            importe: (totalActual?.importe ?? 0) + gasto.importe
-        });
-    }
-    const gastosPorCategoria = [...totalesPorCategoria.entries()]
-        .map(([id, categoria]) => ({ id, ...categoria }))
-        .sort((a, b) => b.importe - a.importe);
-    const mayorGastoDia = new Map<string, number>();
-    for (const gasto of gastos) {
-        mayorGastoDia.set(
-            gasto.fecha,
-            (mayorGastoDia.get(gasto.fecha) ?? 0) + gasto.importe
-        );
-    }
-    const [fechaMayorGasto] = [...mayorGastoDia.entries()]
-        .sort((a, b) => b[1] - a[1])[0] ?? [];
-    const importeMayorGastoDia = fechaMayorGasto
-        ? mayorGastoDia.get(fechaMayorGasto) ?? 0
-        : 0;
-    const importeMaximoCategoria = gastosPorCategoria[0]?.importe ?? 0;
-    const totalesPorMes = new Map<
-        string,
-        { ingresos: number; gastos: number }
-    >();
-    for (const movimiento of movimientos) {
-        const mes = movimiento.fecha.slice(0, 7);
-        const totales = totalesPorMes.get(mes) ?? {
-            ingresos: 0,
-            gastos: 0
-        };
-        if (movimiento.tipo === "GASTO") {
-            totales.gastos += movimiento.importe;
-        } else {
-            totales.ingresos += movimiento.importe;
-        }
-        totalesPorMes.set(mes, totales);
-    }
-    const comparacionMensual = [...totalesPorMes.entries()]
-        .sort(([mesA], [mesB]) => mesA.localeCompare(mesB));
-    const totalDiaMaximo = Math.max(0, ...mayorGastoDia.values());
-    const gastosPorDia = [...mayorGastoDia.entries()]
-        .sort(([fechaA], [fechaB]) => fechaA.localeCompare(fechaB));
-
-    const movimientosPorCategoria = (categoriaId: number, tipo: TipoMovimiento) =>
-        movimientos
-            .filter(movimiento =>
-                movimiento.categoriaId === categoriaId &&
-                movimiento.tipo === tipo
-            )
-            .reduce((total, movimiento) => total + movimiento.importe, 0);
-
     const seccionesInforme = secciones.filter(seccion =>
         seccionSeleccionada(seccion.id)
     );
@@ -817,762 +686,105 @@ function InformesPdfPage() {
                     </div>
                 </div>
 
-                <fieldset className="pdf-report-fieldset">
-                    <legend>Plantillas</legend>
-                    <div className="pdf-template-heading">
-                        <p>Selecciona una plantilla o guarda tu propia configuración.</p>
-                        <div className="pdf-template-actions">
-                            <button
-                                type="button"
-                                className="button button-secondary"
-                                disabled={cargando || cargandoPlantillas}
-                                onClick={() =>
-                                    setMostrarArchivadas(actual => !actual)
-                                }
-                            >
-                                {mostrarArchivadas
-                                    ? "Ocultar archivadas"
-                                    : `Ver archivadas (${
-                                        plantillas.filter(item => item.archivada).length
-                                    })`}
-                            </button>
-                            <button
-                                type="button"
-                                className="button button-secondary"
-                                disabled={cargando || cargandoPlantillas}
-                                onClick={() => {
-                                    setMostrarFormularioPlantilla(actual => !actual);
-                                    setNombreNuevaPlantilla("");
-                                    setErrorPlantillas("");
-                                }}
-                            >
-                                {mostrarFormularioPlantilla
-                                    ? "Cancelar"
-                                    : "Guardar configuración"}
-                            </button>
-                        </div>
-                    </div>
-                    <div className="pdf-template-grid">
-                        {plantillas
-                            .filter(plantilla => !plantilla.archivada)
-                            .map(plantilla => (
-                                <article
-                                    className={`pdf-template-card ${
-                                        plantillaSeleccionadaId === plantilla.id
-                                            ? "selected"
-                                            : ""
-                                    }`}
-                                    key={plantilla.id}
-                                >
-                                    <label className="pdf-template-option">
-                                        <input
-                                            type="radio"
-                                            name="plantilla-informe"
-                                            checked={
-                                                plantillaSeleccionadaId ===
-                                                plantilla.id
-                                            }
-                                            disabled={cargando || cargandoPlantillas}
-                                            onChange={() =>
-                                                seleccionarPlantilla(plantilla)
-                                            }
-                                        />
-                                        <span>
-                                            <strong>{plantilla.nombre}</strong>
-                                            <small>
-                                                {plantilla.secciones.length} secciones ·{" "}
-                                                {plantilla.estadisticas.length} estadísticas ·{" "}
-                                                {[
-                                                    plantilla.incluirGastos
-                                                        ? "gastos"
-                                                        : "",
-                                                    plantilla.incluirIngresos
-                                                        ? "ingresos"
-                                                        : ""
-                                                ].filter(Boolean).join(" y ") ||
-                                                    "sin movimientos"}
-                                            </small>
-                                            <small>
-                                                {plantilla.personalizada
-                                                    ? "Plantilla guardada por ti"
-                                                    : "Plantilla incluida"}
-                                            </small>
-                                        </span>
-                                    </label>
-                                    <div className="pdf-template-card-actions">
-                                        <button
-                                            type="button"
-                                            className="pdf-template-archive"
-                                            disabled={cargando || cargandoPlantillas}
-                                            aria-label={`Archivar plantilla ${plantilla.nombre}`}
-                                            onClick={() =>
-                                                void actualizarArchivoPlantilla(
-                                                    plantilla,
-                                                    true
-                                                )
-                                            }
-                                        >
-                                            Archivar
-                                        </button>
-                                        {plantilla.personalizada && (
-                                            <button
-                                                type="button"
-                                                className="pdf-template-delete"
-                                                disabled={cargando || cargandoPlantillas}
-                                                aria-label={`Eliminar plantilla ${plantilla.nombre}`}
-                                                title="Eliminar plantilla"
-                                                onClick={() =>
-                                                    setPlantillaAEliminar(plantilla)
-                                                }
-                                            >
-                                                <Trash2 size={15} aria-hidden="true" />
-                                            </button>
-                                        )}
-                                    </div>
-                                </article>
-                            ))}
+                <PlantillasInformeSelector
+                    plantillas={plantillas}
+                    seleccionadaId={plantillaSeleccionadaId}
+                    cargando={cargando}
+                    cargandoPlantillas={cargandoPlantillas}
+                    mostrarArchivadas={mostrarArchivadas}
+                    mostrarFormulario={mostrarFormularioPlantilla}
+                    nombreNuevaPlantilla={nombreNuevaPlantilla}
+                    error={errorPlantillas}
+                    aviso={avisoPlantillas}
+                    onSeleccionar={seleccionarPlantilla}
+                    onSeleccionarActual={() => {
+                        marcarConfiguracionPersonalizada();
+                        setInforme(null);
+                    }}
+                    onArchivar={plantilla =>
+                        void actualizarArchivoPlantilla(plantilla, true)
+                    }
+                    onRestaurar={plantilla =>
+                        void actualizarArchivoPlantilla(plantilla, false)
+                    }
+                    onEliminar={setPlantillaAEliminar}
+                    onToggleArchivadas={() =>
+                        setMostrarArchivadas(actual => !actual)
+                    }
+                    onToggleFormulario={() => {
+                        setMostrarFormularioPlantilla(actual => !actual);
+                        setNombreNuevaPlantilla("");
+                        setErrorPlantillas("");
+                    }}
+                    onCambiarNombre={setNombreNuevaPlantilla}
+                    onGuardar={() => void guardarNuevaPlantilla()}
+                />
 
-                        <article
-                            className={`pdf-template-card ${
-                                plantillaSeleccionadaId === "personalizada"
-                                    ? "selected"
-                                    : ""
-                            }`}
-                        >
-                            <label className="pdf-template-option">
-                                <input
-                                    type="radio"
-                                    name="plantilla-informe"
-                                    checked={
-                                        plantillaSeleccionadaId ===
-                                        "personalizada"
-                                    }
-                                    disabled={cargando || cargandoPlantillas}
-                                    onChange={() => {
-                                        marcarConfiguracionPersonalizada();
-                                        setInforme(null);
-                                    }}
-                                />
-                                <span>
-                                    <strong>Configuración actual</strong>
-                                    <small>
-                                        Ajusta las secciones y tipos a tu gusto.
-                                    </small>
-                                    <small>Sin guardar como plantilla</small>
-                                </span>
-                            </label>
-                        </article>
-                    </div>
-
-                    {mostrarFormularioPlantilla && (
-                        <div className="pdf-save-template-form">
-                            <div>
-                                <strong>Guardar configuración actual</strong>
-                                <small>
-                                    Se guardarán las secciones, los tipos de
-                                    movimiento y el formato elegido.
-                                </small>
-                            </div>
-                            <label>
-                                <span>Nombre de la plantilla</span>
-                                <input
-                                    type="text"
-                                    value={nombreNuevaPlantilla}
-                                    maxLength={50}
-                                    disabled={cargando || cargandoPlantillas}
-                                    onChange={event =>
-                                        setNombreNuevaPlantilla(
-                                            event.target.value
-                                        )
-                                    }
-                                />
-                            </label>
-                            <button
-                                type="button"
-                                className="button button-primary"
-                                disabled={cargando || cargandoPlantillas}
-                                onClick={() => void guardarNuevaPlantilla()}
-                            >
-                                Guardar plantilla
-                            </button>
-                        </div>
-                    )}
-
-                    {mostrarArchivadas && (
-                        <div className="pdf-archived-templates">
-                            <h3>Plantillas archivadas</h3>
-                            {plantillas.filter(item => item.archivada).length === 0 ? (
-                                <p>No tienes plantillas archivadas.</p>
-                            ) : plantillas
-                                .filter(item => item.archivada)
-                                .map(plantilla => (
-                                    <div
-                                        className="pdf-archived-template"
-                                        key={plantilla.id}
-                                    >
-                                        <div>
-                                            <strong>{plantilla.nombre}</strong>
-                                            <small>
-                                                {plantilla.personalizada
-                                                    ? "Plantilla guardada por ti"
-                                                    : "Plantilla incluida"}
-                                            </small>
-                                        </div>
-                                        <div className="pdf-archived-template-actions">
-                                            <button
-                                                type="button"
-                                                className="button button-secondary"
-                                                disabled={cargando || cargandoPlantillas}
-                                                onClick={() =>
-                                                    void actualizarArchivoPlantilla(
-                                                        plantilla,
-                                                        false
-                                                    )
-                                                }
-                                            >
-                                                Restaurar
-                                            </button>
-                                            {plantilla.personalizada && (
-                                                <button
-                                                    type="button"
-                                                    className="pdf-template-delete"
-                                                    disabled={cargando || cargandoPlantillas}
-                                                    aria-label={`Eliminar plantilla ${plantilla.nombre}`}
-                                                    title="Eliminar plantilla"
-                                                    onClick={() =>
-                                                        setPlantillaAEliminar(plantilla)
-                                                    }
-                                                >
-                                                    <Trash2 size={15} aria-hidden="true" />
-                                                </button>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))}
-                        </div>
-                    )}
-
-                    {errorPlantillas && (
-                        <p className="error-message pdf-template-message">
-                            {errorPlantillas}
-                        </p>
-                    )}
-                    {avisoPlantillas && (
-                        <p className="pdf-template-success">
-                            {avisoPlantillas}
-                        </p>
-                    )}
-                </fieldset>
-
-                <fieldset className="pdf-report-fieldset">
-                    <legend>Secciones que incluir</legend>
-                    <div className="pdf-section-grid">
-                        {secciones.map(seccion => (
-                            <label
-                                className={`pdf-section-option ${
-                                    seccionSeleccionada(seccion.id)
-                                        ? "selected"
-                                        : ""
-                                }`}
-                                key={seccion.id}
-                            >
-                                <input
-                                    type="checkbox"
-                                    checked={seccionSeleccionada(seccion.id)}
-                                    disabled={cargando}
-                                    onChange={() => {
-                                        alternarSeccion(seccion.id);
-                                        setErrorPlantillas("");
-                                    }}
-                                />
-                                <span>
-                                    <strong>{seccion.titulo}</strong>
-                                    <small>{seccion.descripcion}</small>
-                                </span>
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
-
-                {seccionSeleccionada("estadisticas") && (
-                    <fieldset className="pdf-report-fieldset">
-                        <legend>Estadísticas a incluir</legend>
-                        <p className="pdf-report-hint pdf-statistics-description">
-                            Selecciona solo los cálculos que quieres ver en el PDF.
-                        </p>
-                        <div className="pdf-statistics-grid">
-                            {estadisticasDisponibles.map(estadistica => (
-                                <label
-                                    className={`pdf-statistic-option ${
-                                        estadisticasSeleccionadas.includes(
-                                            estadistica.id
-                                        )
-                                            ? "selected"
-                                            : ""
-                                    }`}
-                                    key={estadistica.id}
-                                >
-                                    <input
-                                        type="checkbox"
-                                        checked={estadisticasSeleccionadas.includes(
-                                            estadistica.id
-                                        )}
-                                        disabled={cargando}
-                                        onChange={() => {
-                                            alternarEstadistica(estadistica.id);
-                                            setErrorPlantillas("");
-                                        }}
-                                    />
-                                    <span>
-                                        <strong>{estadistica.titulo}</strong>
-                                        <small>{estadistica.descripcion}</small>
-                                    </span>
-                                </label>
-                            ))}
-                        </div>
-                        {estadisticasSeleccionadas.length === 0 && (
-                            <p className="pdf-report-hint">
-                                Selecciona al menos una métrica para incluir esta sección.
-                            </p>
-                        )}
-                    </fieldset>
-                )}
-
-                <fieldset className="pdf-report-fieldset">
-                    <legend>Tipos de movimiento</legend>
-                    <div className="pdf-movement-types">
-                        <label className={incluirGastos ? "selected" : ""}>
-                            <input
-                                type="checkbox"
-                                checked={incluirGastos}
-                                disabled={cargando}
-                                onChange={event => {
-                                    marcarConfiguracionPersonalizada();
-                                    setErrorPlantillas("");
-                                    setIncluirGastos(event.target.checked);
-                                    setInforme(null);
-                                }}
-                            />
-                            <span className="pdf-checkbox-indicator" />
-                            <span>Gastos</span>
-                        </label>
-                        <label className={incluirIngresos ? "selected" : ""}>
-                            <input
-                                type="checkbox"
-                                checked={incluirIngresos}
-                                disabled={cargando}
-                                onChange={event => {
-                                    marcarConfiguracionPersonalizada();
-                                    setErrorPlantillas("");
-                                    setIncluirIngresos(event.target.checked);
-                                    setInforme(null);
-                                }}
-                            />
-                            <span className="pdf-checkbox-indicator" />
-                            <span>Ingresos</span>
-                        </label>
-                    </div>
-                    <p className="pdf-report-hint">
-                        Esta selección se aplica al resumen, los movimientos, las categorías y las estadísticas.
-                    </p>
-                </fieldset>
-
-                <div className="pdf-report-options">
-                    <fieldset className="pdf-report-fieldset">
-                        <legend>Periodo</legend>
-                        <div className="pdf-date-fields">
-                            <label>
-                                <span>Desde</span>
-                                <input
-                                    type="date"
-                                    value={desde}
-                                    disabled={cargando}
-                                    onChange={event => {
-                                        setDesde(event.target.value);
-                                        setInforme(null);
-                                    }}
-                                />
-                            </label>
-                            <label>
-                                <span>Hasta</span>
-                                <input
-                                    type="date"
-                                    value={hasta}
-                                    disabled={cargando}
-                                    onChange={event => {
-                                        setHasta(event.target.value);
-                                        setInforme(null);
-                                    }}
-                                />
-                            </label>
-                            <small>Deja las fechas vacías para incluir todo el historial.</small>
-                        </div>
-                    </fieldset>
-
-                    <fieldset className="pdf-report-fieldset">
-                        <legend>Organización del PDF</legend>
-                        <div className="pdf-format-options">
-                            <label className={formato === "conjunto" ? "selected" : ""}>
-                                <input
-                                    type="radio"
-                                    name="formato-informe"
-                                    checked={formato === "conjunto"}
-                                    disabled={cargando}
-                                    onChange={() => {
-                                        marcarConfiguracionPersonalizada();
-                                        setFormato("conjunto");
-                                        setInforme(null);
-                                    }}
-                                />
-                                <span>
-                                    <strong>Informe conjunto</strong>
-                                    <small>Un documento continuo con todas las secciones.</small>
-                                </span>
-                            </label>
-                            <label className={formato === "separado" ? "selected" : ""}>
-                                <input
-                                    type="radio"
-                                    name="formato-informe"
-                                    checked={formato === "separado"}
-                                    disabled={cargando}
-                                    onChange={() => {
-                                        marcarConfiguracionPersonalizada();
-                                        setFormato("separado");
-                                        setInforme(null);
-                                    }}
-                                />
-                                <span>
-                                    <strong>Separar por secciones</strong>
-                                    <small>Cada bloque empieza en una página nueva del mismo PDF.</small>
-                                </span>
-                            </label>
-                        </div>
-                    </fieldset>
-                </div>
-
-                <label className="pdf-report-name">
-                    <span>Nombre del informe</span>
-                    <input
-                        type="text"
-                        value={nombreInforme}
-                        maxLength={80}
-                        disabled={cargando}
-                        onChange={event => setNombreInforme(event.target.value)}
-                    />
-                </label>
-
-                {error && <p className="error-message pdf-report-error">{error}</p>}
-
-                <div className="pdf-report-actions">
-                    <button
-                        type="button"
-                        className="button button-primary"
-                        disabled={cargando || seccionesSeleccionadas.length === 0}
-                        onClick={() => void generarVistaPrevia()}
-                    >
-                        <FileText size={17} />
-                        {cargando ? "Preparando vista previa..." : "Generar vista previa"}
-                    </button>
-                    <button
-                        type="button"
-                        className="button button-secondary"
-                        disabled={!informe}
-                        onClick={imprimirInforme}
-                    >
-                        <Download size={17} />
-                        Guardar como PDF
-                    </button>
-                    <span>
-                        Se abrirá la impresión del sistema; elige «Guardar como PDF».
-                    </span>
-                </div>
+                <ConfiguracionInformeForm
+                    secciones={secciones}
+                    estadisticas={estadisticasDisponibles}
+                    seccionesSeleccionadas={seccionesSeleccionadas}
+                    estadisticasSeleccionadas={estadisticasSeleccionadas}
+                    incluirGastos={incluirGastos}
+                    incluirIngresos={incluirIngresos}
+                    desde={desde}
+                    hasta={hasta}
+                    nombreInforme={nombreInforme}
+                    formato={formato}
+                    cargando={cargando}
+                    error={error}
+                    puedeGenerar={seccionesSeleccionadas.length > 0}
+                    tieneInforme={informe !== null}
+                    onAlternarSeccion={seccion => {
+                        alternarSeccion(seccion);
+                        setErrorPlantillas("");
+                    }}
+                    onAlternarEstadistica={estadistica => {
+                        alternarEstadistica(estadistica);
+                        setErrorPlantillas("");
+                    }}
+                    onCambiarGastos={incluir => {
+                        marcarConfiguracionPersonalizada();
+                        setErrorPlantillas("");
+                        setIncluirGastos(incluir);
+                        setInforme(null);
+                    }}
+                    onCambiarIngresos={incluir => {
+                        marcarConfiguracionPersonalizada();
+                        setErrorPlantillas("");
+                        setIncluirIngresos(incluir);
+                        setInforme(null);
+                    }}
+                    onCambiarDesde={fecha => {
+                        setDesde(fecha);
+                        setInforme(null);
+                    }}
+                    onCambiarHasta={fecha => {
+                        setHasta(fecha);
+                        setInforme(null);
+                    }}
+                    onCambiarFormato={nuevoFormato => {
+                        marcarConfiguracionPersonalizada();
+                        setFormato(nuevoFormato);
+                        setInforme(null);
+                    }}
+                    onCambiarNombre={setNombreInforme}
+                    onGenerar={() => void generarVistaPrevia()}
+                    onImprimir={imprimirInforme}
+                />
             </section>
 
             {informe && (
-                <article className="content-card pdf-report-preview">
-                    <header className="pdf-report-document-header">
-                        <div>
-                            <p className="pdf-report-eyebrow">GESTORGASTOS · INFORME FINANCIERO</p>
-                            <h2>{nombreInforme.trim() || "Informe de gastos"}</h2>
-                            <p>
-                                Periodo:{" "}
-                                {desde ? formatearFecha(desde) : "inicio"}
-                                {" – "}
-                                {hasta ? formatearFecha(hasta) : "actualidad"}
-                            </p>
-                        </div>
-                        <time dateTime={new Date().toISOString().slice(0, 10)}>
-                            Generado el {new Intl.DateTimeFormat("es-ES").format(new Date())}
-                        </time>
-                    </header>
-
-                    {seccionesInforme.map((seccion, indice) => (
-                        <section
-                            className={`pdf-report-section ${
-                                formato === "separado" && indice > 0
-                                    ? "pdf-report-section-separated"
-                                    : ""
-                            }`}
-                            key={seccion.id}
-                        >
-                            <h3>{seccion.titulo}</h3>
-
-                            {seccion.id === "resumen" && (
-                                <div className="pdf-report-metrics">
-                                    <div>
-                                        <span>Ingresos</span>
-                                        <strong className="income-text">
-                                            {formatoEuro.format(totalIngresos)}
-                                        </strong>
-                                    </div>
-                                    <div>
-                                        <span>Gastos</span>
-                                        <strong className="expense-text">
-                                            {formatoEuro.format(totalGastos)}
-                                        </strong>
-                                    </div>
-                                    <div>
-                                        <span>Balance</span>
-                                        <strong>
-                                            {formatoEuro.format(totalIngresos - totalGastos)}
-                                        </strong>
-                                    </div>
-                                    <div>
-                                        <span>Movimientos</span>
-                                        <strong>{movimientos.length.toLocaleString("es-ES")}</strong>
-                                    </div>
-                                </div>
-                            )}
-
-                            {seccion.id === "movimientos" && (
-                                formato === "conjunto" ? (
-                                    tablaMovimientos(movimientos, true)
-                                ) : (
-                                    <div className="pdf-report-split-movements pdf-report-split-pages">
-                                        {gastos.length > 0 && <div>
-                                            <h4>Gastos</h4>
-                                            {tablaMovimientos(gastos, false)}
-                                        </div>}
-                                        {ingresos.length > 0 && <div>
-                                            <h4>Ingresos</h4>
-                                            {tablaMovimientos(ingresos, false)}
-                                        </div>}
-                                        {gastos.length === 0 && ingresos.length === 0 && (
-                                            <p>No hay movimientos en el periodo y tipos elegidos.</p>
-                                        )}
-                                    </div>
-                                )
-                            )}
-
-                            {seccion.id === "categorias" && (
-                                <div className="pdf-report-table-wrap">
-                                    <table className="pdf-report-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Categoría</th>
-                                                <th>Tipo</th>
-                                                <th>Estado</th>
-                                                <th className="pdf-report-number">Límite mensual</th>
-                                                <th className="pdf-report-number">Gastos</th>
-                                                <th className="pdf-report-number">Ingresos</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {(informe.categorias ?? []).length === 0 ? (
-                                                <tr><td colSpan={6}>No hay categorías registradas.</td></tr>
-                                            ) : informe.categorias.map(categoria => (
-                                                <tr key={categoria.id}>
-                                                    <td>{categoria.nombre}</td>
-                                                    <td>{categoria.tipo === "GASTO" ? "Gasto" : "Ingreso"}</td>
-                                                    <td>{categoria.activa ? "Activa" : "Archivada"}</td>
-                                                    <td className="pdf-report-number">
-                                                        {categoria.limiteMensual === null
-                                                            ? "—"
-                                                            : formatoEuro.format(categoria.limiteMensual)}
-                                                    </td>
-                                                    <td className="pdf-report-number">
-                                                        {formatoEuro.format(
-                                                            movimientosPorCategoria(categoria.id, "GASTO")
-                                                        )}
-                                                    </td>
-                                                    <td className="pdf-report-number">
-                                                        {formatoEuro.format(
-                                                            movimientosPorCategoria(categoria.id, "INGRESO")
-                                                        )}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )}
-
-                            {seccion.id === "estadisticas" && (
-                                <>
-                                    {estadisticasSeleccionadas.includes(
-                                        "mediaGasto"
-                                    ) && (
-                                        <div className="pdf-report-metrics">
-                                            <div>
-                                                <span>Gasto medio por movimiento</span>
-                                                <strong>
-                                                    {formatoEuro.format(
-                                                        gastos.length > 0
-                                                            ? totalGastos / gastos.length
-                                                            : 0
-                                                    )}
-                                                </strong>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {estadisticasSeleccionadas.includes(
-                                        "diaMayorGasto"
-                                    ) && (
-                                        <div className="pdf-report-metrics pdf-report-statistic-block">
-                                            <div>
-                                                <span>Día de mayor gasto</span>
-                                                <strong>
-                                                    {fechaMayorGasto
-                                                        ? formatearFecha(fechaMayorGasto)
-                                                        : "Sin gastos"}
-                                                </strong>
-                                                {fechaMayorGasto && (
-                                                    <small>
-                                                        {formatoEuro.format(
-                                                            importeMayorGastoDia
-                                                        )}
-                                                    </small>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {estadisticasSeleccionadas.includes(
-                                        "evolucionDiaria"
-                                    ) && (
-                                        <div className="pdf-report-statistic-block">
-                                            <h4>Gastos por día</h4>
-                                            {gastosPorDia.length === 0 ? (
-                                                <p>No hay gastos en el periodo seleccionado.</p>
-                                            ) : (
-                                                <div className="pdf-report-category-bars">
-                                                    {gastosPorDia.map(([fecha, importe]) => (
-                                                        <div
-                                                            className="pdf-report-category-bar"
-                                                            key={fecha}
-                                                        >
-                                                            <span>{formatearFecha(fecha)}</span>
-                                                            <div>
-                                                                <i
-                                                                    style={{
-                                                                        width: `${Math.max(
-                                                                            3,
-                                                                            importe /
-                                                                                totalDiaMaximo *
-                                                                                100
-                                                                        )}%`
-                                                                    }}
-                                                                />
-                                                            </div>
-                                                            <strong>
-                                                                {formatoEuro.format(importe)}
-                                                            </strong>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {estadisticasSeleccionadas.includes(
-                                        "comparacionMensual"
-                                    ) && (
-                                        <div className="pdf-report-table-wrap pdf-report-statistic-block">
-                                            <h4>Comparativa mensual</h4>
-                                            <table className="pdf-report-table">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Mes</th>
-                                                        <th className="pdf-report-number">Ingresos</th>
-                                                        <th className="pdf-report-number">Gastos</th>
-                                                        <th className="pdf-report-number">Balance</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {comparacionMensual.length === 0 ? (
-                                                        <tr>
-                                                            <td colSpan={4}>No hay datos en el periodo.</td>
-                                                        </tr>
-                                                    ) : comparacionMensual.map(([mes, totales]) => (
-                                                        <tr key={mes}>
-                                                            <td>
-                                                                {new Intl.DateTimeFormat("es-ES", {
-                                                                    month: "long",
-                                                                    year: "numeric"
-                                                                }).format(new Date(`${mes}-01T12:00:00`))}
-                                                            </td>
-                                                            <td className="pdf-report-number">
-                                                                {formatoEuro.format(totales.ingresos)}
-                                                            </td>
-                                                            <td className="pdf-report-number">
-                                                                {formatoEuro.format(totales.gastos)}
-                                                            </td>
-                                                            <td className="pdf-report-number">
-                                                                {formatoEuro.format(
-                                                                    totales.ingresos - totales.gastos
-                                                                )}
-                                                            </td>
-                                                        </tr>
-                                                    ))}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    )}
-
-                                    {estadisticasSeleccionadas.includes(
-                                        "gastosPorCategoria"
-                                    ) && gastosPorCategoria.length > 0 && (
-                                        <div className="pdf-report-category-bars">
-                                            <h4>Gastos por categoría</h4>
-                                            {gastosPorCategoria.slice(0, 10).map(categoria => (
-                                                <div
-                                                    className="pdf-report-category-bar"
-                                                    key={categoria.id}
-                                                >
-                                                    <span>{categoria.nombre}</span>
-                                                    <div>
-                                                        <i
-                                                            style={{
-                                                                width: `${Math.max(
-                                                                    3,
-                                                                    categoria.importe /
-                                                                        importeMaximoCategoria *
-                                                                        100
-                                                                )}%`
-                                                            }}
-                                                        />
-                                                    </div>
-                                                    <strong>
-                                                        {formatoEuro.format(categoria.importe)}
-                                                    </strong>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </section>
-                    ))}
-
-                    <footer className="pdf-report-footer">
-                        Plantilla: {nombrePlantillaSeleccionada}
-                        {" · "}
-                        {formato === "conjunto"
-                            ? "Informe conjunto"
-                            : "Separado por secciones"}
-                    </footer>
-                </article>
+                <InformePreview
+                    informe={informe}
+                    nombreInforme={nombreInforme}
+                    desde={desde}
+                    hasta={hasta}
+                    formato={formato}
+                    estadisticasSeleccionadas={estadisticasSeleccionadas}
+                    secciones={seccionesInforme}
+                    nombrePlantilla={nombrePlantillaSeleccionada}
+                />
             )}
             <ConfirmDialog
                 open={plantillaAEliminar !== null}

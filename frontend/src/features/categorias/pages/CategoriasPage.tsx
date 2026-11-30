@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import type { Categoria } from "../../../types/Categoria";
 
@@ -28,14 +28,15 @@ function CategoriasPage() {
     const [error, setError] = useState("");
 
     // Cargar categorías desde el backend
-    const cargarCategorias = async () => {
+    const cargarCategorias = useCallback(async (cargaInicial = false) => {
 
         try {
-            setCargando(true);
-            setError("");
+            if (!cargaInicial) {
+                setCargando(true);
+                setError("");
+            }
 
             const datos = await categoriaService.obtenerTodos();
-            console.log(datos)
             setCategorias(datos);
 
         } catch (error) {
@@ -44,11 +45,15 @@ function CategoriasPage() {
         } finally {
             setCargando(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
-        cargarCategorias();
-    }, []);
+        async function cargarDatosIniciales() {
+            await cargarCategorias(true);
+        }
+
+        void cargarDatosIniciales();
+    }, [cargarCategorias]);
 
     const abrirFormulario = (categoria?: Categoria) => {
         setCategoriaEditar(categoria ?? null);
