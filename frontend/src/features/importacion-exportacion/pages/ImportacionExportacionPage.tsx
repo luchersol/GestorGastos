@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import {
     ArrowDownCircle,
     ArrowUpCircle,
@@ -27,8 +27,75 @@ type OperacionCSV = {
     accion: "IMPORTAR" | "EXPORTAR";
 } | null;
 
-function ImportacionExportacionPage() {
+interface ConfiguracionCSV {
+    titulo: string;
+    descripcion: string;
+    icono: ReactNode;
+    nombreArchivo: string;
+    nombrePlural: string;
+    textoExportar: string;
+    textoImportar: string;
+    exportar: () => Promise<Blob>;
+    importar: (file: File) => Promise<void>;
+}
 
+const configuracionesCSV: Record<TipoCSV, ConfiguracionCSV> = {
+    GASTO: {
+        titulo: "Gastos",
+        descripcion: "Importa o exporta todos tus gastos registrados.",
+        icono: <ArrowDownCircle size={24} />,
+        nombreArchivo: "gastos.csv",
+        nombrePlural: "Gastos",
+        textoExportar: "Descargar gastos CSV",
+        textoImportar: "Importar gastos CSV",
+        exportar: () => gastoService.exportar(),
+        importar: file => gastoService.importar(file)
+    },
+    INGRESO: {
+        titulo: "Ingresos",
+        descripcion: "Importa o exporta todos tus ingresos registrados.",
+        icono: <ArrowUpCircle size={24} />,
+        nombreArchivo: "ingresos.csv",
+        nombrePlural: "Ingresos",
+        textoExportar: "Descargar ingresos CSV",
+        textoImportar: "Importar ingresos CSV",
+        exportar: () => ingresoService.exportar(),
+        importar: file => ingresoService.importar(file)
+    },
+    CATEGORIA: {
+        titulo: "Categorías",
+        descripcion:
+            "Importa o exporta las categorías que utilizas para clasificar tus movimientos.",
+        icono: <Tags size={24} />,
+        nombreArchivo: "categorias.csv",
+        nombrePlural: "Categorías",
+        textoExportar: "Descargar categorías CSV",
+        textoImportar: "Importar categorías CSV",
+        exportar: () => categoriaService.exportar(),
+        importar: file => categoriaService.importar(file)
+    },
+    MOVIMIENTOS: {
+        titulo: "Todos los movimientos",
+        descripcion:
+            "Importa o exporta conjuntamente gastos e ingresos en un único archivo CSV.",
+        icono: <ArrowLeftRight size={24} />,
+        nombreArchivo: "movimientos.csv",
+        nombrePlural: "Movimientos",
+        textoExportar: "Descargar movimientos CSV",
+        textoImportar: "Importar movimientos CSV",
+        exportar: () => movimientoService.exportar(),
+        importar: file => movimientoService.importar(file)
+    }
+};
+
+const tiposCSV: TipoCSV[] = [
+    "GASTO",
+    "INGRESO",
+    "CATEGORIA",
+    "MOVIMIENTOS"
+];
+
+function ImportacionExportacionPage() {
     const [operacion, setOperacion] = useState<OperacionCSV>(null);
     const [mensaje, setMensaje] = useState("");
     const [error, setError] = useState("");
@@ -40,33 +107,14 @@ function ImportacionExportacionPage() {
         try {
             setOperacion({ tipo, accion: "EXPORTAR" });
 
-            let blob: Blob;
-            let nombre: string;
+            const configuracion = configuracionesCSV[tipo];
+            const blob = await configuracion.exportar();
+            const { nombreArchivo } = configuracion;
 
-            switch (tipo) {
-                case "GASTO":
-                    blob = await gastoService.exportar();
-                    nombre = "gastos.csv";
-                    break;
-
-                case "INGRESO":
-                    blob = await ingresoService.exportar();
-                    nombre = "ingresos.csv";
-                    break;
-
-                case "CATEGORIA":
-                    blob = await categoriaService.exportar();
-                    nombre = "categorias.csv";
-                    break;
-
-                case "MOVIMIENTOS":
-                    blob = await movimientoService.exportar();
-                    nombre = "movimientos.csv";
-                    break;
-            }
-
-            descargaService.descargar(blob, nombre);
-            setMensaje(`Archivo ${nombre} exportado correctamente.`);
+            descargaService.descargar(blob, nombreArchivo);
+            setMensaje(
+                `Archivo ${nombreArchivo} exportado correctamente.`
+            );
 
         } catch (e) {
             console.error(e);
@@ -88,32 +136,11 @@ function ImportacionExportacionPage() {
         try {
             setOperacion({ tipo, accion: "IMPORTAR" });
 
-            switch (tipo) {
-                case "GASTO":
-                    await gastoService.importar(file);
-                    break;
-
-                case "INGRESO":
-                    await ingresoService.importar(file);
-                    break;
-
-                case "CATEGORIA":
-                    await categoriaService.importar(file);
-                    break;
-
-                case "MOVIMIENTOS":
-                    await movimientoService.importar(file);
-                    break;
-            }
-
-            const nombres: Record<TipoCSV, string> = {
-                GASTO: "Gastos",
-                INGRESO: "Ingresos",
-                CATEGORIA: "Categorías",
-                MOVIMIENTOS: "Movimientos"
-            };
-
-            setMensaje(`${nombres[tipo]} importados correctamente.`);
+            const configuracion = configuracionesCSV[tipo];
+            await configuracion.importar(file);
+            setMensaje(
+                `${configuracion.nombrePlural} importados correctamente.`
+            );
 
         } catch (e) {
             console.error(e);
@@ -124,16 +151,6 @@ function ImportacionExportacionPage() {
     }
 
     const ocupado = operacion !== null;
-
-    function estadoExportacion(tipo: TipoCSV): boolean {
-        return operacion?.tipo === tipo &&
-            operacion.accion === "EXPORTAR";
-    }
-
-    function estadoImportacion(tipo: TipoCSV): boolean {
-        return operacion?.tipo === tipo &&
-            operacion.accion === "IMPORTAR";
-    }
 
     return (
         <section className="page">
@@ -158,57 +175,30 @@ function ImportacionExportacionPage() {
 
             <div className="csv-page-grid">
 
-                <CSVCard
-                    titulo="Gastos"
-                    descripcion="Importa o exporta todos tus gastos registrados."
-                    icono={<ArrowDownCircle size={24} />}
-                    textoExportar="Descargar gastos CSV"
-                    textoImportar="Importar gastos CSV"
-                    exportando={estadoExportacion("GASTO")}
-                    importando={estadoImportacion("GASTO")}
-                    ocupado={ocupado}
-                    onExportar={() => exportarCSV("GASTO")}
-                    onImportar={(file) => importarCSV("GASTO", file)}
-                />
-
-                <CSVCard
-                    titulo="Ingresos"
-                    descripcion="Importa o exporta todos tus ingresos registrados."
-                    icono={<ArrowUpCircle size={24} />}
-                    textoExportar="Descargar ingresos CSV"
-                    textoImportar="Importar ingresos CSV"
-                    exportando={estadoExportacion("INGRESO")}
-                    importando={estadoImportacion("INGRESO")}
-                    ocupado={ocupado}
-                    onExportar={() => exportarCSV("INGRESO")}
-                    onImportar={(file) => importarCSV("INGRESO", file)}
-                />
-
-                <CSVCard
-                    titulo="Categorías"
-                    descripcion="Importa o exporta las categorías que utilizas para clasificar tus movimientos."
-                    icono={<Tags size={24} />}
-                    textoExportar="Descargar categorías CSV"
-                    textoImportar="Importar categorías CSV"
-                    exportando={estadoExportacion("CATEGORIA")}
-                    importando={estadoImportacion("CATEGORIA")}
-                    ocupado={ocupado}
-                    onExportar={() => exportarCSV("CATEGORIA")}
-                    onImportar={(file) => importarCSV("CATEGORIA", file)}
-                />
-
-                <CSVCard
-                    titulo="Todos los movimientos"
-                    descripcion="Importa o exporta conjuntamente gastos e ingresos en un único archivo CSV."
-                    icono={<ArrowLeftRight size={24} />}
-                    textoExportar="Descargar movimientos CSV"
-                    textoImportar="Importar movimientos CSV"
-                    exportando={estadoExportacion("MOVIMIENTOS")}
-                    importando={estadoImportacion("MOVIMIENTOS")}
-                    ocupado={ocupado}
-                    onExportar={() => exportarCSV("MOVIMIENTOS")}
-                    onImportar={(file) => importarCSV("MOVIMIENTOS", file)}
-                />
+                {tiposCSV.map(tipo => {
+                    const configuracion = configuracionesCSV[tipo];
+                    return (
+                        <CSVCard
+                            key={tipo}
+                            titulo={configuracion.titulo}
+                            descripcion={configuracion.descripcion}
+                            icono={configuracion.icono}
+                            textoExportar={configuracion.textoExportar}
+                            textoImportar={configuracion.textoImportar}
+                            exportando={
+                                operacion?.tipo === tipo &&
+                                operacion.accion === "EXPORTAR"
+                            }
+                            importando={
+                                operacion?.tipo === tipo &&
+                                operacion.accion === "IMPORTAR"
+                            }
+                            ocupado={ocupado}
+                            onExportar={() => void exportarCSV(tipo)}
+                            onImportar={file => void importarCSV(tipo, file)}
+                        />
+                    );
+                })}
 
             </div>
         </section>
