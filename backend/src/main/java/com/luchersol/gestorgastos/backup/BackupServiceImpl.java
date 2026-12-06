@@ -11,12 +11,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Set;
-import java.util.HashSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -225,48 +222,7 @@ public class BackupServiceImpl implements BackupService {
     // OBTENER BACKUPS SEGÚN RETENCIÓN
     // ==========================================
 
-    private List<Path> obtenerRetenidos(List<Path> backups, int tipo) {
-
-        int limite = switch (tipo) {
-            case 0 -> properties.getDailyRetention();
-            case 1 -> properties.getWeeklyRetention();
-            case 2 -> properties.getMonthlyRetention();
-            default -> 0;
-        };
-
-        Set<String> periodos = new HashSet<>();
-        List<Path> retenidos = new ArrayList<>();
-
-        for (Path backup : backups) {
-
-            LocalDateTime fecha = obtenerFechaArchivo(backup);
-
-            String periodo = switch (tipo) {
-
-                case 0 -> fecha.toLocalDate().toString();
-
-                case 1 -> fecha.getYear()
-                        + "-W"
-                        + fecha.get(java.time.temporal.WeekFields.ISO.weekOfWeekBasedYear());
-
-                case 2 -> fecha.getYear()
-                        + "-"
-                        + fecha.getMonthValue();
-
-                default -> "";
-            };
-
-            if (!periodos.contains(periodo)) {
-                if (periodos.size() >= limite)
-                    break;
-
-                periodos.add(periodo);
-                retenidos.add(backup);
-            }
-        }
-
-        return retenidos;
-    }
+    
 
     // ==========================================
     // OBTENER INFORMACIÓN DEL BACKUP

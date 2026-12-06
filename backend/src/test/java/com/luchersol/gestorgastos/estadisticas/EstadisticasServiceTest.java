@@ -11,6 +11,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Pageable;
 
 import com.luchersol.gestorgastos.categoria.TipoMovimiento;
+import com.luchersol.gestorgastos.estadisticas.dto.EstadisticasDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.EstadisticasMensualesDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.GastoDiarioDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.GastoPorCategoriaDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.MovimientoResumenDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.PresupuestoCategoriaDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.ResumenFinancieroDTO;
 
 class EstadisticasServiceTest {
 
@@ -49,7 +57,7 @@ class EstadisticasServiceTest {
         );
 
         EstadisticasDTO resultado =
-            new EstadisticasService(repository).obtenerEstadisticas();
+            crearServicio(repository).obtenerEstadisticas();
 
         assertEquals(new BigDecimal("200.00"), resultado.resumenAhorro().ahorroTotal());
         assertEquals(new BigDecimal("36.36"), resultado.resumenAhorro().tasaAhorro());
@@ -88,7 +96,7 @@ class EstadisticasServiceTest {
         );
 
         List<GastoPorCategoriaDTO> resultado =
-            new EstadisticasService(repository).obtenerGastosPorCategoria();
+            crearServicio(repository).obtenerGastosPorCategoria();
 
         assertEquals(2, resultado.size());
         assertEquals("Principal", resultado.get(0).nombre());
@@ -122,7 +130,7 @@ class EstadisticasServiceTest {
         );
 
         EstadisticasDTO resultado =
-            new EstadisticasService(repository).obtenerEstadisticas();
+            crearServicio(repository).obtenerEstadisticas();
 
         assertEquals(2, resultado.evolucionDiariaBalance().size());
         assertEquals("2026-02-01", resultado.evolucionDiariaBalance().get(0).fecha());
@@ -168,7 +176,7 @@ class EstadisticasServiceTest {
         );
 
         List<GastoDiarioDTO> resultado =
-            new EstadisticasService(repository).obtenerGastosDiarios(
+            crearServicio(repository).obtenerGastosDiarios(
                 YearMonth.of(2026, 2)
             );
 
@@ -214,7 +222,7 @@ class EstadisticasServiceTest {
         );
 
         EstadisticasMensualesDTO resultado =
-            new EstadisticasService(repository).obtenerEstadisticasMensuales(
+            crearServicio(repository).obtenerEstadisticasMensuales(
                 YearMonth.of(2026, 2)
             );
 
@@ -260,7 +268,7 @@ class EstadisticasServiceTest {
         );
 
         List<PresupuestoCategoriaDTO> resultado =
-            new EstadisticasService(repository).obtenerPresupuestosPorMes(
+            crearServicio(repository).obtenerPresupuestosPorMes(
                 YearMonth.of(2026, 2)
             );
 
@@ -294,7 +302,7 @@ class EstadisticasServiceTest {
         );
 
         ResumenFinancieroDTO resultado =
-            new EstadisticasService(repository).obtenerResumenFinanciero();
+            crearServicio(repository).obtenerResumenFinanciero();
 
         assertEquals(new BigDecimal("250.00"), resultado.totalIngresos());
         assertEquals(new BigDecimal("100.00"), resultado.totalGastos());
@@ -321,6 +329,18 @@ class EstadisticasServiceTest {
             1L,
             "Categoría",
             tipo
+        );
+    }
+
+    private EstadisticasService crearServicio(
+        EstadisticasRepository repository
+    ) {
+        return new EstadisticasService(
+            repository,
+            new EstadisticasBalanceService(),
+            new EstadisticasGastosService(repository),
+            new EstadisticasAhorroService(),
+            new EstadisticasResumenFinancieroService(repository)
         );
     }
 

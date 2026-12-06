@@ -10,6 +10,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
 import com.luchersol.gestorgastos.categoria.TipoMovimiento;
+import com.luchersol.gestorgastos.estadisticas.dto.GastoPorCategoriaDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.MovimientoResumenDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.PresupuestoCategoriaDTO;
 import com.luchersol.gestorgastos.gasto.Gasto;
 
 public interface EstadisticasRepository extends Repository<Gasto, Long> {
@@ -21,7 +25,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     BigDecimal obtenerTotalGastos();
 
     @Query("""
-        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoResumenDTO(
+        SELECT new com.luchersol.gestorgastos.estadisticas.dto.MovimientoResumenDTO(
             g.id,
             g.concepto,
             g.importe,
@@ -36,7 +40,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     List<MovimientoResumenDTO> obtenerUltimosGastos(Pageable pageable);
 
     @Query("""
-        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoResumenDTO(
+        SELECT new com.luchersol.gestorgastos.estadisticas.dto.MovimientoResumenDTO(
             i.id,
             i.concepto,
             i.importe,
@@ -51,7 +55,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     List<MovimientoResumenDTO> obtenerUltimosIngresos(Pageable pageable);
 
     @Query("""
-        SELECT new com.luchersol.gestorgastos.estadisticas.GastoPorCategoriaDTO(
+        SELECT new com.luchersol.gestorgastos.estadisticas.dto.GastoPorCategoriaDTO(
             c.nombre,
             c.color,
             SUM(g.importe)
@@ -64,7 +68,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     List<GastoPorCategoriaDTO> obtenerGastosPorCategoria();
 
     @Query("""
-        SELECT new com.luchersol.gestorgastos.estadisticas.PresupuestoCategoriaDTO(
+        SELECT new com.luchersol.gestorgastos.estadisticas.dto.PresupuestoCategoriaDTO(
             c.id,
             c.nombre,
             c.color,
@@ -88,7 +92,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     );
 
     @Query("""
-        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoEstadisticoDTO(
+        SELECT new com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO(
             g.fecha,
             g.importe
         )
@@ -98,7 +102,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     List<MovimientoEstadisticoDTO> obtenerMovimientosDeGasto();
 
     @Query("""
-        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoEstadisticoDTO(
+        SELECT new com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO(
             g.fecha,
             g.importe
         )
@@ -113,7 +117,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     );
 
     @Query("""
-        SELECT new com.luchersol.gestorgastos.estadisticas.MovimientoEstadisticoDTO(
+        SELECT new com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO(
             i.fecha,
             i.importe
         )

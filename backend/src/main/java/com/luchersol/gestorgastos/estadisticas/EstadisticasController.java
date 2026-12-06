@@ -9,6 +9,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.luchersol.gestorgastos.estadisticas.dto.EstadisticasDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.EstadisticasMensualesDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.GastoDiarioDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.GastoPorCategoriaDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.PresupuestoCategoriaDTO;
+import com.luchersol.gestorgastos.estadisticas.dto.ResumenFinancieroDTO;
+
 @RestController
 @RequestMapping("/api/estadisticas")
 public class EstadisticasController {

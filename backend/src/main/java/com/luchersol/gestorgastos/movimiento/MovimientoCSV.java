@@ -3,8 +3,6 @@ package com.luchersol.gestorgastos.movimiento;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.luchersol.gestorgastos.categoria.Categoria;
-
 import lombok.Getter;
 import lombok.Setter;
 

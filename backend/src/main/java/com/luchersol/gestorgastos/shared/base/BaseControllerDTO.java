@@ -6,8 +6,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import com.luchersol.gestorgastos.categoria.Categoria;
-
 
 public abstract class BaseControllerDTO<
         S extends BaseService<?, T>, 

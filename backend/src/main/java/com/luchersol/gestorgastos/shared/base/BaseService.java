@@ -2,14 +2,11 @@ package com.luchersol.gestorgastos.shared.base;
 
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
-import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.luchersol.gestorgastos.shared.exception.ResourceNotFoundException;
-import com.luchersol.gestorgastos.shared.mapper.CsvService;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;

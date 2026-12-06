@@ -1,17 +1,12 @@
 package com.luchersol.gestorgastos.gasto;
 
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.luchersol.gestorgastos.categoria.Categoria;
 import com.luchersol.gestorgastos.categoria.CategoriaService;
 import com.luchersol.gestorgastos.dto.MovimientoDTO;
-import com.luchersol.gestorgastos.shared.base.BaseController;
 import com.luchersol.gestorgastos.shared.base.BaseControllerDTO;
-import com.luchersol.gestorgastos.shared.exception.ResourceNotFoundException;
-
-import jakarta.persistence.EntityNotFoundException;
 
 @RestController 
 @RequestMapping("/api/gastos")

@@ -1,4 +1,4 @@
-package com.luchersol.gestorgastos.estadisticas;
+package com.luchersol.gestorgastos.estadisticas.dto;
 
 import java.util.List;
 

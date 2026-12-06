@@ -6,10 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.luchersol.gestorgastos.categoria.Categoria;
 import com.luchersol.gestorgastos.categoria.CategoriaService;
 import com.luchersol.gestorgastos.dto.MovimientoDTO;
-import com.luchersol.gestorgastos.gasto.Gasto;
-import com.luchersol.gestorgastos.shared.base.BaseController;
 import com.luchersol.gestorgastos.shared.base.BaseControllerDTO;
-import com.luchersol.gestorgastos.shared.exception.ResourceNotFoundException;
 
 @RestController 
 @RequestMapping("/api/ingresos")

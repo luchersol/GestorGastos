@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.luchersol.gestorgastos.categoria.Categoria;
-import com.luchersol.gestorgastos.categoria.CategoriaRepository;
 import com.luchersol.gestorgastos.categoria.CategoriaService;
 import com.luchersol.gestorgastos.categoria.TipoMovimiento;
 import com.luchersol.gestorgastos.gasto.Gasto;

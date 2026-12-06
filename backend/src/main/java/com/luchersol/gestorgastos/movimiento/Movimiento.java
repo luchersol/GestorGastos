@@ -3,11 +3,9 @@ package com.luchersol.gestorgastos.movimiento;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.luchersol.gestorgastos.categoria.Categoria;
 import com.luchersol.gestorgastos.gasto.Gasto;
 import com.luchersol.gestorgastos.ingreso.Ingreso;
-import com.luchersol.gestorgastos.shared.base.Actualizable;
 import com.luchersol.gestorgastos.shared.base.BaseEntity;
 
 import jakarta.persistence.Column;

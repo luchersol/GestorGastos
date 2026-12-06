@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.luchersol.gestorgastos.gasto.GastoRepository;
 import com.luchersol.gestorgastos.ingreso.IngresoRepository;
-import com.luchersol.gestorgastos.movimiento.Movimiento;
 import com.luchersol.gestorgastos.shared.base.BaseService;
 
 import jakarta.persistence.EntityNotFoundException;
