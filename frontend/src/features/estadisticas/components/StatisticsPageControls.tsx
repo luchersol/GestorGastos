@@ -1,4 +1,4 @@
-export type SeccionEstadisticas = "resumen" | "gastos" | "balance" | "todas";
+export type SeccionEstadisticas = "resumen" | "gastos" | "balance" | "ahorro" | "todas";
 export type ModoVisualizacion = "grid" | "list" | "carousel";
 
 interface Props {
@@ -14,6 +14,7 @@ const secciones: { id: SeccionEstadisticas; nombre: string }[] = [
     { id: "resumen", nombre: "Resumen" },
     { id: "gastos", nombre: "Gastos" },
     { id: "balance", nombre: "Balance" },
+    { id: "ahorro", nombre: "Ahorro" },
     { id: "todas", nombre: "Todas" }
 ];
 

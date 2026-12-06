@@ -1,6 +1,5 @@
 package com.luchersol.gestorgastos.estadisticas;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 public record EstadisticasDTO(
@@ -8,6 +7,8 @@ public record EstadisticasDTO(
     List<GastoPorCategoriaDTO> gastosPorCategoria,
     List<BalanceMensualDTO> evolucionBalance,
     List<BalanceDiarioDTO> evolucionDiariaBalance,
-    ResumenGastosDTO resumenGastos
+    ResumenGastosDTO resumenGastos,
+    ResumenAhorroDTO resumenAhorro,
+    List<AhorroMensualDTO> evolucionAhorro
 ) {
 }

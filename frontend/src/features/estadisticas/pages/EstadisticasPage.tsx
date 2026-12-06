@@ -14,6 +14,8 @@ import DailyBalanceChart from "../components/DailyBalanceChart";
 import GastosResumenCard from "../components/GastosResumenCard";
 import MonthlyExpensesChart from "../components/MonthlyExpensesChart";
 import PresupuestosCategoriasCard from "../components/PresupuestosCategoriasCard";
+import AhorroResumenCard from "../components/AhorroResumenCard";
+import AhorroMensualChart from "../components/AhorroMensualChart";
 import StatisticsPageControls, {
     type ModoVisualizacion,
     type SeccionEstadisticas
@@ -24,7 +26,9 @@ import estadisticasService, {
     type BalanceDiario,
     type EstadisticasMensuales,
     type GastoPorCategoria,
-    type ResumenGastos
+    type ResumenGastos,
+    type ResumenAhorro,
+    type AhorroMensual
 } from "../services/estadisticasService";
 
 import "./EstadisticasPage.css";
@@ -59,6 +63,20 @@ function EstadisticasPage() {
         mesMayorGasto: null,
         importeMesMayorGasto: 0
     });
+    const [resumenAhorro, setResumenAhorro] = useState<ResumenAhorro>({
+        ahorroTotal: 0,
+        tasaAhorro: 0,
+        ahorroMedioMensual: 0,
+        mejorMesAhorro: null,
+        importeMejorMesAhorro: 0,
+        peorMesAhorro: null,
+        importePeorMesAhorro: 0,
+        mesesConAhorro: 0,
+        mesesConDeficit: 0,
+        rachaMesesAhorro: 0
+    });
+    const [evolucionAhorro, setEvolucionAhorro] =
+        useState<AhorroMensual[]>([]);
     const [modoVisualizacion, setModoVisualizacion] =
         useState<ModoVisualizacion>("grid");
     const [seccionActiva, setSeccionActiva] =
@@ -88,7 +106,7 @@ function EstadisticasPage() {
         (seccionActiva === "gastos" &&
             (!esCarrusel || indiceCarrusel === 1)) ||
         (seccionActiva === "todas" &&
-            (!esCarrusel || indiceCarrusel === 5));
+            (!esCarrusel || indiceCarrusel === 7));
 
     useEffect(() => {
 
@@ -107,6 +125,8 @@ function EstadisticasPage() {
                     estadisticas.evolucionDiariaBalance
                 );
                 setResumenGastos(estadisticas.resumenGastos);
+                setResumenAhorro(estadisticas.resumenAhorro);
+                setEvolucionAhorro(estadisticas.evolucionAhorro);
 
             } catch (e) {
                 console.error("Error al cargar las estadísticas:", e);
@@ -242,6 +262,16 @@ function EstadisticasPage() {
                 datos={evolucionDiariaBalance}
             />
         ],
+        ahorro: [
+            <AhorroResumenCard
+                key="resumen-ahorro"
+                datos={resumenAhorro}
+            />,
+            <AhorroMensualChart
+                key="ahorro-mensual"
+                datos={evolucionAhorro}
+            />
+        ],
         todas: [
             <IncomeExpenseChart
                 key="ingresos-gastos"
@@ -269,6 +299,14 @@ function EstadisticasPage() {
             <DailyBalanceChart
                 key="balance-diario"
                 datos={evolucionDiariaBalance}
+            />,
+            <AhorroResumenCard
+                key="resumen-ahorro"
+                datos={resumenAhorro}
+            />,
+            <AhorroMensualChart
+                key="ahorro-mensual"
+                datos={evolucionAhorro}
             />,
             <PresupuestosCategoriasCard
                 key="presupuestos-categoria"

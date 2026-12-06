@@ -26,6 +26,24 @@ export interface ResumenGastos {
     importeMesMayorGasto: number;
 }
 
+export interface ResumenAhorro {
+    ahorroTotal: number;
+    tasaAhorro: number;
+    ahorroMedioMensual: number;
+    mejorMesAhorro: string | null;
+    importeMejorMesAhorro: number;
+    peorMesAhorro: string | null;
+    importePeorMesAhorro: number;
+    mesesConAhorro: number;
+    mesesConDeficit: number;
+    rachaMesesAhorro: number;
+}
+
+export interface AhorroMensual {
+    mes: string;
+    ahorro: number;
+}
+
 export interface PresupuestoCategoria {
     categoriaId: number;
     nombre: string;
@@ -54,6 +72,8 @@ export interface EstadisticasResponse {
     }[];
     evolucionDiariaBalance: BalanceDiario[];
     resumenGastos: ResumenGastos;
+    resumenAhorro: ResumenAhorro;
+    evolucionAhorro: AhorroMensual[];
 }
 
 export interface ResumenFinanciero {
@@ -104,6 +124,7 @@ const estadisticasService = {
             "/estadisticas"
         );
         const resumenGastos = respuesta.data.resumenGastos;
+        const resumenAhorro = respuesta.data.resumenAhorro;
 
         if (
             !resumenGastos ||
@@ -119,6 +140,32 @@ const estadisticasService = {
         ) {
             throw new Error(
                 "La respuesta del backend no incluye un resumen de gastos válido."
+            );
+        }
+
+        if (
+            !resumenAhorro ||
+            [
+                resumenAhorro.ahorroTotal,
+                resumenAhorro.tasaAhorro,
+                resumenAhorro.ahorroMedioMensual,
+                resumenAhorro.importeMejorMesAhorro,
+                resumenAhorro.importePeorMesAhorro,
+                resumenAhorro.mesesConAhorro,
+                resumenAhorro.mesesConDeficit,
+                resumenAhorro.rachaMesesAhorro
+            ].some(valor =>
+                typeof valor !== "number" || !Number.isFinite(valor)
+            ) ||
+            !Array.isArray(respuesta.data.evolucionAhorro) ||
+            respuesta.data.evolucionAhorro.some(mes =>
+                !mes.mes ||
+                typeof mes.ahorro !== "number" ||
+                !Number.isFinite(mes.ahorro)
+            )
+        ) {
+            throw new Error(
+                "La respuesta del backend no incluye un resumen de ahorro válido."
             );
         }
 

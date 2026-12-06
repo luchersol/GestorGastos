@@ -42,13 +42,17 @@ public class EstadisticasService {
             repository.obtenerMovimientosDeGasto();
         List<ComparacionMensualDTO> comparacionMensual =
             obtenerComparacionMensual(ingresos, gastos);
+        ResumenAhorroDTO resumenAhorro =
+            obtenerResumenAhorro(comparacionMensual);
 
         return new EstadisticasDTO(
             comparacionMensual,
             obtenerGastosPorCategoria(),
             obtenerEvolucionBalance(comparacionMensual),
             obtenerEvolucionDiariaBalance(ingresos, gastos),
-            obtenerResumenGastos(gastos, comparacionMensual)
+            obtenerResumenGastos(gastos, comparacionMensual),
+            resumenAhorro,
+            obtenerEvolucionAhorro(comparacionMensual)
         );
     }
 
@@ -250,6 +254,104 @@ public class EstadisticasService {
                 ? BigDecimal.ZERO
                 : mesMayorGasto.gastos()
         );
+    }
+
+    private ResumenAhorroDTO obtenerResumenAhorro(
+        List<ComparacionMensualDTO> comparacionMensual
+    ) {
+        if (comparacionMensual.isEmpty()) {
+            return new ResumenAhorroDTO(
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                null,
+                BigDecimal.ZERO,
+                null,
+                BigDecimal.ZERO,
+                0,
+                0,
+                0
+            );
+        }
+
+        BigDecimal totalIngresos = comparacionMensual.stream()
+            .map(ComparacionMensualDTO::ingresos)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalGastos = comparacionMensual.stream()
+            .map(ComparacionMensualDTO::gastos)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal ahorroTotal = totalIngresos.subtract(totalGastos);
+        BigDecimal ahorroMedioMensual = ahorroTotal.divide(
+            BigDecimal.valueOf(comparacionMensual.size()),
+            2,
+            RoundingMode.HALF_UP
+        );
+        BigDecimal tasaAhorro = totalIngresos.signum() == 0
+            ? BigDecimal.ZERO
+            : ahorroTotal
+                .multiply(BigDecimal.valueOf(100))
+                .divide(totalIngresos, 2, RoundingMode.HALF_UP);
+
+        ComparacionMensualDTO mejorMes = comparacionMensual.stream()
+            .max(Comparator.comparing(mes ->
+                mes.ingresos().subtract(mes.gastos())
+            ))
+            .orElse(null);
+        ComparacionMensualDTO peorMes = comparacionMensual.stream()
+            .min(Comparator.comparing(mes ->
+                mes.ingresos().subtract(mes.gastos())
+            ))
+            .orElse(null);
+
+        int mesesConAhorro = 0;
+        int mesesConDeficit = 0;
+        int rachaMesesAhorro = 0;
+        int rachaActual = 0;
+        for (ComparacionMensualDTO mes : comparacionMensual) {
+            BigDecimal ahorro = mes.ingresos().subtract(mes.gastos());
+            if (ahorro.signum() > 0) {
+                mesesConAhorro++;
+                rachaActual++;
+                rachaMesesAhorro = Math.max(rachaMesesAhorro, rachaActual);
+            } else {
+                if (ahorro.signum() < 0) {
+                    mesesConDeficit++;
+                }
+                rachaActual = 0;
+            }
+        }
+
+        return new ResumenAhorroDTO(
+            ahorroTotal,
+            tasaAhorro,
+            ahorroMedioMensual,
+            mejorMes == null
+                ? null
+                : mejorMes.mes(),
+            mejorMes == null
+                ? BigDecimal.ZERO
+                : mejorMes.ingresos().subtract(mejorMes.gastos()),
+            peorMes == null
+                ? null
+                : peorMes.mes(),
+            peorMes == null
+                ? BigDecimal.ZERO
+                : peorMes.ingresos().subtract(peorMes.gastos()),
+            mesesConAhorro,
+            mesesConDeficit,
+            rachaMesesAhorro
+        );
+    }
+
+    private List<AhorroMensualDTO> obtenerEvolucionAhorro(
+        List<ComparacionMensualDTO> comparacionMensual
+    ) {
+        return comparacionMensual.stream()
+            .map(mes -> new AhorroMensualDTO(
+                mes.mes(),
+                mes.ingresos().subtract(mes.gastos())
+            ))
+            .toList();
     }
 
     private List<BalanceDiarioDTO> obtenerEvolucionDiariaBalance(

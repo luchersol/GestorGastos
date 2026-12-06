@@ -15,6 +15,55 @@ import com.luchersol.gestorgastos.categoria.TipoMovimiento;
 class EstadisticasServiceTest {
 
     @Test
+    void calculaLasEstadisticasDeAhorroMensual() {
+        EstadisticasRepository repository = crearRepositorio(
+            List.of(),
+            List.of(
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 1, 10),
+                    new BigDecimal("100.00")
+                ),
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 2, 10),
+                    new BigDecimal("200.00")
+                ),
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 3, 10),
+                    new BigDecimal("50.00")
+                )
+            ),
+            List.of(
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 1, 5),
+                    new BigDecimal("300.00")
+                ),
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 2, 5),
+                    new BigDecimal("150.00")
+                ),
+                new MovimientoEstadisticoDTO(
+                    LocalDate.of(2026, 3, 5),
+                    new BigDecimal("100.00")
+                )
+            )
+        );
+
+        EstadisticasDTO resultado =
+            new EstadisticasService(repository).obtenerEstadisticas();
+
+        assertEquals(new BigDecimal("200.00"), resultado.resumenAhorro().ahorroTotal());
+        assertEquals(new BigDecimal("36.36"), resultado.resumenAhorro().tasaAhorro());
+        assertEquals(new BigDecimal("66.67"), resultado.resumenAhorro().ahorroMedioMensual());
+        assertEquals("ene 2026", resultado.resumenAhorro().mejorMesAhorro());
+        assertEquals(new BigDecimal("-50.00"), resultado.resumenAhorro().importePeorMesAhorro());
+        assertEquals("feb 2026", resultado.resumenAhorro().peorMesAhorro());
+        assertEquals(2, resultado.resumenAhorro().mesesConAhorro());
+        assertEquals(1, resultado.resumenAhorro().mesesConDeficit());
+        assertEquals(1, resultado.resumenAhorro().rachaMesesAhorro());
+        assertEquals(3, resultado.evolucionAhorro().size());
+    }
+
+    @Test
     void agrupaCategoriasQueNoSuperanElUnoPorCiento() {
         EstadisticasRepository repository = crearRepositorio(
             List.of(

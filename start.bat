@@ -1,14 +1,27 @@
 @echo off
-title Iniciar aplicacion
+setlocal
+title GestorGastos
 
-echo Iniciando backend...
-if exist "%~dp0backend\mvnw.cmd" (
-    start "Backend Spring Boot" /D "%~dp0backend" cmd /k "mvnw.cmd spring-boot:run"
-) else (
-    start "Backend Spring Boot" /D "%~dp0backend" cmd /k "mvn spring-boot:run"
+cd /d "%~dp0frontend"
+if not exist "package.json" (
+    echo No se encontro la carpeta de la aplicacion.
+    pause
+    exit /b 1
 )
 
-echo Iniciando frontend...
-start "Frontend React" /D "%~dp0frontend" cmd /k "npm run dev"
+if not exist "node_modules" (
+    echo Faltan las dependencias de Node.js. Ejecuta "npm install" en la carpeta frontend.
+    pause
+    exit /b 1
+)
 
-echo Aplicacion iniciada.
+echo Iniciando GestorGastos...
+call npm run desktop:dev
+if errorlevel 1 (
+    echo.
+    echo No se pudo iniciar GestorGastos. Revisa los requisitos y el error anterior.
+    pause
+    exit /b 1
+)
+
+endlocal
