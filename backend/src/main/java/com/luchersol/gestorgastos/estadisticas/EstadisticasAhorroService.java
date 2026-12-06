@@ -11,9 +11,16 @@ import com.luchersol.gestorgastos.estadisticas.dto.AhorroMensualDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.ComparacionMensualDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.ResumenAhorroDTO;
 
+/** Calcula indicadores de ahorro usando las comparaciones mensuales. */
 @Service
 public class EstadisticasAhorroService {
 
+    /**
+     * Resume el ahorro total, la tasa de ahorro y el comportamiento mensual.
+     *
+     * @param comparacionMensual ingresos y gastos por mes en orden temporal
+     * @return indicadores agregados; si no hay meses, devuelve valores cero
+     */
     public ResumenAhorroDTO obtenerResumen(
         List<ComparacionMensualDTO> comparacionMensual
     ) {
@@ -69,6 +76,12 @@ public class EstadisticasAhorroService {
         );
     }
 
+    /**
+     * Calcula el ahorro neto de cada mes.
+     *
+     * @param comparacionMensual ingresos y gastos por mes
+     * @return diferencia entre ingresos y gastos para cada mes
+     */
     public List<AhorroMensualDTO> obtenerEvolucion(
         List<ComparacionMensualDTO> comparacionMensual
     ) {
@@ -77,6 +90,11 @@ public class EstadisticasAhorroService {
             .toList();
     }
 
+    /**
+     * Cuenta meses positivos y negativos y obtiene la mayor racha positiva.
+     *
+     * @return cantidad de meses con ahorro, meses con déficit y racha máxima
+     */
     private int[] contarMesesConAhorro(
         List<ComparacionMensualDTO> comparacionMensual
     ) {

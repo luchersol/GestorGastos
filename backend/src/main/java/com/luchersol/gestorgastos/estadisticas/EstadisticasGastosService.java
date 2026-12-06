@@ -19,6 +19,7 @@ import com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.PresupuestoCategoriaDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.ResumenGastosDTO;
 
+/** Agrupa las consultas y cálculos estadísticos relacionados con gastos. */
 @Service
 public class EstadisticasGastosService {
 
@@ -32,6 +33,11 @@ public class EstadisticasGastosService {
         this.repository = repository;
     }
 
+    /**
+     * Agrupa bajo «Diversos» las categorías cuyo peso no supera el 1 %.
+     *
+     * @return gastos por categoría con las categorías menores consolidadas
+     */
     public List<GastoPorCategoriaDTO> obtenerGastosPorCategoria() {
         List<GastoPorCategoriaDTO> categorias =
             repository.obtenerGastosPorCategoria();
@@ -65,6 +71,12 @@ public class EstadisticasGastosService {
         return resultado;
     }
 
+    /**
+     * Obtiene los presupuestos y el gasto acumulado del mes indicado.
+     *
+     * @param mes mes que se consulta
+     * @return presupuestos de gasto activos para ese mes
+     */
     public List<PresupuestoCategoriaDTO> obtenerPresupuestosPorMes(
         YearMonth mes
     ) {
@@ -75,6 +87,12 @@ public class EstadisticasGastosService {
         );
     }
 
+    /**
+     * Devuelve el gasto de cada día del mes, incluidos los días sin gasto.
+     *
+     * @param mes mes que se consulta
+     * @return importes diarios en orden cronológico
+     */
     public List<GastoDiarioDTO> obtenerGastosDiarios(YearMonth mes) {
         LocalDate inicio = mes.atDay(1);
         LocalDate fin = mes.plusMonths(1).atDay(1);
@@ -99,6 +117,13 @@ public class EstadisticasGastosService {
         return resultado;
     }
 
+    /**
+     * Calcula los indicadores agregados para el resumen de gastos.
+     *
+     * @param gastos movimientos individuales de gasto
+     * @param comparacionMensual totales de ingresos y gastos por mes
+     * @return totales, medias y mes con mayor gasto
+     */
     public ResumenGastosDTO obtenerResumen(
         List<MovimientoEstadisticoDTO> gastos,
         List<ComparacionMensualDTO> comparacionMensual

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import com.luchersol.gestorgastos.estadisticas.dto.MovimientoResumenDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.ResumenFinancieroDTO;
 
+/** Prepara el resumen global y los movimientos financieros recientes. */
 @Service
 public class EstadisticasResumenFinancieroService {
 
@@ -23,6 +24,11 @@ public class EstadisticasResumenFinancieroService {
         this.repository = repository;
     }
 
+    /**
+     * Obtiene los totales históricos y los cinco movimientos más recientes.
+     *
+     * @return ingresos, gastos, balance neto y movimientos recientes
+     */
     public ResumenFinancieroDTO obtenerResumen() {
         BigDecimal totalIngresos = repository.obtenerTotalIngresos();
         BigDecimal totalGastos = repository.obtenerTotalGastos();

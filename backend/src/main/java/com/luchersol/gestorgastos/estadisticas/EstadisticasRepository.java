@@ -16,6 +16,7 @@ import com.luchersol.gestorgastos.estadisticas.dto.MovimientoResumenDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.PresupuestoCategoriaDTO;
 import com.luchersol.gestorgastos.gasto.Gasto;
 
+/** Consultas de lectura optimizadas para las pantallas de estadísticas. */
 public interface EstadisticasRepository extends Repository<Gasto, Long> {
 
     @Query("SELECT COALESCE(SUM(i.importe), 0) FROM Ingreso i")

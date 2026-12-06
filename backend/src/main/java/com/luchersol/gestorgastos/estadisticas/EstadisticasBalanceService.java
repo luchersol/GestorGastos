@@ -17,12 +17,27 @@ import com.luchersol.gestorgastos.estadisticas.dto.BalanceMensualDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.ComparacionMensualDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO;
 
+/**
+ * Calcula comparaciones de ingresos y gastos y sus balances acumulados.
+ *
+ * <p>Las series se ordenan cronológicamente y contienen solo fechas o meses
+ * con movimientos; cada balance suma las variaciones desde el primer periodo
+ * incluido.</p>
+ */
 @Service
 public class EstadisticasBalanceService {
 
     private static final DateTimeFormatter FORMATO_MES =
         DateTimeFormatter.ofPattern("MMM yyyy", Locale.forLanguageTag("es-ES"));
 
+    /**
+     * Agrupa ingresos y gastos por mes, incluyendo meses con solo un tipo de
+     * movimiento.
+     *
+     * @param ingresos movimientos de ingreso
+     * @param gastos movimientos de gasto
+     * @return totales mensuales en orden cronológico
+     */
     public List<ComparacionMensualDTO> obtenerComparacionMensual(
         List<MovimientoEstadisticoDTO> ingresos,
         List<MovimientoEstadisticoDTO> gastos
@@ -40,6 +55,13 @@ public class EstadisticasBalanceService {
             .toList();
     }
 
+    /**
+     * Calcula el balance acumulado tras cada día que contiene movimientos.
+     *
+     * @param ingresos movimientos de ingreso
+     * @param gastos movimientos de gasto
+     * @return variación acumulada por fecha, en orden cronológico
+     */
     public List<BalanceDiarioDTO> obtenerEvolucionDiaria(
         List<MovimientoEstadisticoDTO> ingresos,
         List<MovimientoEstadisticoDTO> gastos
@@ -61,6 +83,12 @@ public class EstadisticasBalanceService {
         return evolucion;
     }
 
+    /**
+     * Calcula el balance acumulado a partir de los totales mensuales.
+     *
+     * @param comparacionMensual totales mensuales en orden cronológico
+     * @return balance acumulado al cierre de cada mes recibido
+     */
     public List<BalanceMensualDTO> obtenerEvolucionMensual(
         List<ComparacionMensualDTO> comparacionMensual
     ) {
@@ -75,6 +103,13 @@ public class EstadisticasBalanceService {
         return evolucion;
     }
 
+    /**
+     * Añade cada movimiento a la columna de ingresos o gastos del mes.
+     *
+     * @param movimientos movimientos a agregar
+     * @param totalesPorMes acumulador indexado por mes
+     * @param esIngreso indica si el importe debe acumularse como ingreso
+     */
     private void acumularMovimientos(
         List<MovimientoEstadisticoDTO> movimientos,
         Map<YearMonth, TotalesMes> totalesPorMes,
@@ -93,6 +128,14 @@ public class EstadisticasBalanceService {
         }
     }
 
+    /**
+     * Agrega importes por fecha y cambia el signo de los gastos para calcular
+     * el balance neto diario.
+     *
+     * @param movimientos movimientos a agregar
+     * @param variacionPorDia acumulador indexado por fecha
+     * @param esGasto indica si los importes deben restarse
+     */
     private void acumularVariacionesDiarias(
         List<MovimientoEstadisticoDTO> movimientos,
         Map<LocalDate, BigDecimal> variacionPorDia,

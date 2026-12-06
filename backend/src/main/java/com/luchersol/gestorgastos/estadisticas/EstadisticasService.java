@@ -16,6 +16,10 @@ import com.luchersol.gestorgastos.estadisticas.dto.PresupuestoCategoriaDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.ResumenAhorroDTO;
 import com.luchersol.gestorgastos.estadisticas.dto.ResumenFinancieroDTO;
 
+/**
+ * Coordina la obtención de datos y delega los cálculos estadísticos
+ * especializados.
+ */
 @Service
 @Transactional(readOnly = true)
 public class EstadisticasService {
@@ -40,6 +44,7 @@ public class EstadisticasService {
         this.resumenFinancieroService = resumenFinancieroService;
     }
 
+    /** Construye la respuesta completa de estadísticas generales. */
     public EstadisticasDTO obtenerEstadisticas() {
         List<MovimientoEstadisticoDTO> ingresos =
             repository.obtenerMovimientosDeIngreso();
@@ -75,6 +80,7 @@ public class EstadisticasService {
         return gastosService.obtenerGastosDiarios(mes);
     }
 
+    /** Reúne las estadísticas diarias y los presupuestos del mes solicitado. */
     public EstadisticasMensualesDTO obtenerEstadisticasMensuales(
         YearMonth mes
     ) {
