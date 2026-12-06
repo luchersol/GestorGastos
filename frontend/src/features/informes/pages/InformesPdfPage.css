@@ -1,0 +1,885 @@
+.pdf-report-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.pdf-report-card-heading h2 {
+    margin: 0 0 4px;
+}
+
+.pdf-report-card-heading p,
+.pdf-template-option small,
+.pdf-section-option small,
+.pdf-format-options small {
+    display: block;
+    color: var(--color-secondary);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.pdf-report-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+}
+
+.pdf-report-fieldset {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.pdf-report-fieldset + .pdf-report-fieldset,
+.pdf-report-options,
+.pdf-report-name {
+    margin-top: 24px;
+}
+
+.pdf-report-fieldset legend,
+.pdf-report-name > span {
+    margin-bottom: 12px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pdf-template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.pdf-template-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.pdf-template-heading p {
+    color: var(--color-secondary);
+    font-size: 13px;
+}
+
+.pdf-template-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pdf-template-actions .button {
+    padding: 8px 11px;
+    font-size: 12px;
+}
+
+.pdf-template-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 150px;
+    padding: 7px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pdf-template-card:hover {
+    border-color: var(--color-primary);
+}
+
+.pdf-template-card.selected {
+    border-color: var(--color-primary);
+    background: linear-gradient(
+        145deg,
+        var(--color-primary-light),
+        var(--color-surface) 75%
+    );
+    box-shadow: 0 2px 8px rgba(83, 105, 216, 0.12);
+}
+
+.pdf-template-card .pdf-template-option {
+    flex: 1;
+    padding: 10px;
+    border: 0;
+    background: transparent;
+}
+
+.pdf-template-card .pdf-template-option:hover {
+    border-color: transparent;
+}
+
+.pdf-template-option,
+.pdf-section-option,
+.pdf-statistic-option,
+.pdf-format-options label {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pdf-format-options label.selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+}
+
+.pdf-section-option:hover,
+.pdf-statistic-option:hover {
+    border-color: var(--color-primary);
+}
+
+.pdf-section-option.selected,
+.pdf-statistic-option.selected {
+    border-color: var(--color-primary);
+    background: linear-gradient(
+        145deg,
+        var(--color-primary-light),
+        var(--color-surface) 85%
+    );
+}
+
+.pdf-section-option input[type="checkbox"],
+.pdf-statistic-option input[type="checkbox"] {
+    display: grid;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin: 0;
+    appearance: none;
+    place-content: center;
+    border: 1.5px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease,
+        box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.pdf-section-option input[type="checkbox"]::before,
+.pdf-statistic-option input[type="checkbox"]::before {
+    width: 10px;
+    height: 6px;
+    transform: translateY(-1px) rotate(-45deg) scale(0);
+    border-bottom: 2px solid white;
+    border-left: 2px solid white;
+    content: "";
+    transition: transform 0.12s ease;
+}
+
+.pdf-section-option input[type="checkbox"]:checked,
+.pdf-statistic-option input[type="checkbox"]:checked {
+    transform: scale(1.03);
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    box-shadow: 0 2px 6px rgba(83, 105, 216, 0.25);
+}
+
+.pdf-section-option input[type="checkbox"]:checked::before,
+.pdf-statistic-option input[type="checkbox"]:checked::before {
+    transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+.pdf-section-option input[type="checkbox"]:focus-visible,
+.pdf-statistic-option input[type="checkbox"]:focus-visible,
+.pdf-movement-types input[type="checkbox"]:focus-visible + .pdf-checkbox-indicator {
+    outline: 3px solid var(--color-primary-light);
+    outline-offset: 2px;
+}
+
+.pdf-statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.pdf-statistics-description {
+    margin-top: -6px;
+}
+
+.pdf-statistic-option {
+    min-height: 84px;
+}
+
+.pdf-statistic-option > span,
+.pdf-section-option > span {
+    min-width: 0;
+}
+
+.pdf-statistic-option strong,
+.pdf-section-option strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.pdf-statistic-option small,
+.pdf-section-option small {
+    display: block;
+    color: var(--color-secondary);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.pdf-template-card-actions {
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pdf-template-archive {
+    padding: 7px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pdf-template-archive:hover {
+    background: var(--color-expense-light);
+    color: var(--color-expense);
+}
+
+.pdf-template-delete {
+    display: inline-grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-secondary);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pdf-template-delete:hover {
+    background: var(--color-expense-light);
+    color: var(--color-expense);
+}
+
+.pdf-template-delete:focus-visible {
+    outline: 3px solid var(--color-primary-light);
+    outline-offset: 2px;
+}
+
+.pdf-save-template-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(200px, 1fr) auto;
+    align-items: end;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid var(--color-primary-light);
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+}
+
+.pdf-save-template-form > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-self: center;
+}
+
+.pdf-save-template-form > div strong {
+    font-size: 13px;
+}
+
+.pdf-save-template-form > div small,
+.pdf-save-template-form label {
+    color: var(--color-secondary);
+    font-size: 12px;
+}
+
+.pdf-save-template-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pdf-save-template-form input {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.pdf-save-template-form .button {
+    padding: 10px 12px;
+    white-space: nowrap;
+}
+
+.pdf-archived-templates {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+}
+
+.pdf-archived-templates h3 {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.pdf-archived-templates > p {
+    color: var(--color-secondary);
+    font-size: 13px;
+}
+
+.pdf-archived-template {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.pdf-archived-template > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.pdf-archived-template strong {
+    font-size: 13px;
+}
+
+.pdf-archived-template small {
+    color: var(--color-secondary);
+    font-size: 11px;
+}
+
+.pdf-archived-template .button {
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+.pdf-archived-template-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pdf-template-message,
+.pdf-template-success {
+    padding: 10px 0 0;
+    font-size: 13px;
+}
+
+.pdf-template-success {
+    color: var(--color-income);
+}
+
+.pdf-template-option input,
+.pdf-section-option input,
+.pdf-format-options input {
+    flex-shrink: 0;
+    margin-top: 3px;
+    accent-color: var(--color-primary);
+}
+
+.pdf-template-option strong,
+.pdf-section-option strong,
+.pdf-format-options strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.pdf-section-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pdf-movement-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.pdf-movement-types label {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pdf-movement-types label:hover {
+    border-color: var(--color-primary);
+}
+
+.pdf-movement-types label.selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.pdf-movement-types input[type="checkbox"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+}
+
+.pdf-checkbox-indicator {
+    display: grid;
+    width: 19px;
+    height: 19px;
+    place-items: center;
+    border: 1.5px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pdf-checkbox-indicator::after {
+    width: 9px;
+    height: 5px;
+    transform: translateY(-1px) rotate(-45deg) scale(0);
+    border-bottom: 2px solid white;
+    border-left: 2px solid white;
+    content: "";
+    transition: transform 0.12s ease;
+}
+
+.pdf-movement-types input[type="checkbox"]:checked + .pdf-checkbox-indicator {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+}
+
+.pdf-movement-types input[type="checkbox"]:checked + .pdf-checkbox-indicator::after {
+    transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+.pdf-report-hint {
+    margin-top: 8px;
+    color: var(--color-secondary);
+    font-size: 12px;
+}
+
+.pdf-report-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.pdf-report-options .pdf-report-fieldset {
+    margin-top: 0;
+}
+
+.pdf-date-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pdf-date-fields label,
+.pdf-report-name {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--color-secondary);
+    font-size: 13px;
+}
+
+.pdf-date-fields input,
+.pdf-report-name input {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.pdf-date-fields > small {
+    grid-column: 1 / -1;
+    color: var(--color-secondary);
+    font-size: 12px;
+}
+
+.pdf-format-options {
+    display: grid;
+    gap: 10px;
+}
+
+.pdf-report-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.pdf-report-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pdf-report-actions > span {
+    color: var(--color-secondary);
+    font-size: 12px;
+}
+
+.pdf-report-error {
+    padding: 12px 0 0;
+    text-align: left;
+}
+
+.pdf-report-preview {
+    overflow: hidden;
+}
+
+.pdf-report-document-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--color-primary);
+}
+
+.pdf-report-document-header h2 {
+    margin: 5px 0;
+    font-size: 25px;
+}
+
+.pdf-report-document-header p:last-child,
+.pdf-report-document-header time {
+    color: var(--color-secondary);
+    font-size: 13px;
+}
+
+.pdf-report-eyebrow {
+    color: var(--color-primary) !important;
+    font-size: 10px !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.pdf-report-section {
+    margin-top: 24px;
+}
+
+.pdf-report-section h3 {
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 17px;
+}
+
+.pdf-report-section h4 {
+    margin: 14px 0 10px;
+    font-size: 14px;
+}
+
+.pdf-report-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.pdf-report-metrics > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+}
+
+.pdf-report-metrics span,
+.pdf-report-metrics small {
+    color: var(--color-secondary);
+    font-size: 12px;
+}
+
+.pdf-report-metrics strong {
+    overflow-wrap: anywhere;
+    font-size: 17px;
+}
+
+.pdf-report-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pdf-report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+.pdf-report-table th,
+.pdf-report-table td {
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.pdf-report-table th {
+    background: var(--color-background);
+    font-weight: 700;
+}
+
+.pdf-report-table .pdf-report-number {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.pdf-report-split-movements {
+    display: grid;
+    gap: 16px;
+}
+
+.pdf-report-split-movements > div {
+    min-width: 0;
+}
+
+.pdf-report-split-pages > div + div {
+    break-before: page;
+}
+
+.pdf-report-category-bars {
+    margin-top: 22px;
+}
+
+.pdf-report-statistic-block {
+    margin-top: 18px;
+}
+
+.pdf-report-statistic-block > h4 {
+    margin: 0 0 10px;
+}
+
+.pdf-report-statistic-block > p {
+    color: var(--color-secondary);
+    font-size: 13px;
+}
+
+.pdf-report-statistic-block .pdf-report-category-bars {
+    margin-top: 0;
+}
+
+.pdf-report-category-bar {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(100px, 2fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0;
+    font-size: 12px;
+}
+
+.pdf-report-bar-placeholder {
+    grid-column: 1 / -1;
+    min-height: 24px;
+}
+
+.pdf-report-category-bar > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pdf-report-category-bar > div {
+    height: 9px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--color-background);
+}
+
+.pdf-report-category-bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+}
+
+.pdf-report-category-bar strong {
+    white-space: nowrap;
+}
+
+.pdf-report-footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-secondary);
+    font-size: 11px;
+}
+
+@media (max-width: 900px) {
+    .pdf-template-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pdf-report-options {
+        grid-template-columns: 1fr;
+    }
+
+    .pdf-save-template-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pdf-save-template-form > div {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .pdf-template-grid,
+    .pdf-section-grid,
+    .pdf-date-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .pdf-report-document-header {
+        flex-direction: column;
+    }
+
+    .pdf-template-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pdf-template-actions {
+        width: 100%;
+    }
+
+    .pdf-template-actions .button {
+        flex: 1;
+    }
+
+    .pdf-save-template-form {
+        grid-template-columns: 1fr;
+    }
+
+    .pdf-save-template-form > div {
+        grid-column: auto;
+    }
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 14mm;
+    }
+
+    html,
+    body,
+    #root {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: white !important;
+    }
+
+    .app-layout {
+        display: block !important;
+        min-height: 0 !important;
+    }
+
+    .sidebar,
+    .app-main > header,
+    .pdf-report-page > .page-heading,
+    .pdf-report-config {
+        display: none !important;
+    }
+
+    .app-main,
+    .app-content {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .pdf-report-page {
+        display: block !important;
+        gap: 0 !important;
+    }
+
+    .pdf-report-preview {
+        overflow: visible !important;
+        padding: 0 !important;
+        background: white !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        color: #20283a !important;
+    }
+
+    .pdf-report-document-header,
+    .pdf-report-metrics > div,
+    .pdf-report-table th {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .pdf-report-section {
+        break-inside: auto;
+    }
+
+    .pdf-report-section-separated {
+        break-before: page;
+    }
+
+    .pdf-report-split-pages > div + div {
+        break-before: page;
+    }
+
+    .pdf-report-table tr,
+    .pdf-report-metrics > div,
+    .pdf-report-category-bar {
+        break-inside: avoid;
+    }
+
+    .pdf-report-table {
+        font-size: 9pt;
+    }
+
+    .pdf-report-table-wrap {
+        overflow: visible;
+    }
+
+    .pdf-report-table th,
+    .pdf-report-table td {
+        padding: 6px 5px;
+    }
+
+    .pdf-report-footer {
+        break-inside: avoid;
+    }
+}

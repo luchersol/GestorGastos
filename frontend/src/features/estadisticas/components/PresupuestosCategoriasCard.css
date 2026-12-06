@@ -1,0 +1,128 @@
+.monthly-budgets-card {
+    grid-column: 1 / -1;
+}
+
+.monthly-budgets-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.monthly-budgets-header h2 {
+    margin-bottom: 6px;
+}
+
+.monthly-budgets-header p {
+    margin: 0;
+    color: var(--color-secondary);
+    font-size: 13px;
+}
+
+.monthly-budgets-month-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.monthly-budgets-month-picker button {
+    min-width: 40px;
+    padding: 6px 10px;
+    font-size: 23px;
+    line-height: 1;
+}
+
+.monthly-budgets-month {
+    min-width: 145px;
+    color: var(--color-text);
+    font-weight: 600;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.monthly-budgets-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+
+.monthly-budget-item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.monthly-budget-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.monthly-budget-title strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.monthly-budget-title > span:last-child {
+    margin-left: auto;
+    color: var(--color-secondary);
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.monthly-budget-color {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.monthly-budget-track {
+    height: 9px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--color-border);
+}
+
+.monthly-budget-track > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+    transition: width 0.2s ease;
+}
+
+.monthly-budget-over .monthly-budget-track > span {
+    background: var(--color-expense);
+}
+
+.monthly-budget-status {
+    margin: 0;
+    color: var(--color-income);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.monthly-budget-status-over {
+    color: var(--color-expense);
+}
+
+@media (max-width: 650px) {
+    .monthly-budgets-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .monthly-budgets-month-picker {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+}

@@ -1,226 +1,177 @@
-# Gestor de Gastos
+# GestorGastos
 
-Aplicación de escritorio en Python para gestionar gastos almacenados en Google Sheets.
+Aplicación de escritorio para organizar las finanzas personales. Permite
+registrar ingresos y gastos, clasificarlos por categorías, revisar estadísticas
+y presupuestos, generar informes y administrar copias de seguridad. También se
+puede ejecutar como aplicación web local o mediante Docker Compose.
 
-## Funciones
+## Funcionalidades
 
-- Añadir, editar y eliminar gastos.
-- Seleccionar conceptos desde la hoja `Configuración`.
-- Resumen mensual para 2026 y 2027.
-- Filtro por concepto.
-- Configuración de Google Sheets desde la propia aplicación.
-- Importación de credenciales JSON desde la interfaz.
-- La URL del Google Sheet se guarda localmente y solo es necesario introducirla una vez.
-- Preparado para generar un `.exe` con PyInstaller.
+- Registro y consulta de ingresos y gastos.
+- Gestión de categorías para ambos tipos de movimiento.
+- Resumen financiero, estadísticas de gastos, balance y ahorro.
+- Presupuestos mensuales por categoría y seguimiento de su uso.
+- Importación y exportación de movimientos y categorías en CSV.
+- Informes PDF a partir de plantillas configurables.
+- Copias de seguridad manuales y programadas, con restauración y limpieza de
+  copias antiguas.
+- Preferencias de visualización y opciones de configuración.
 
-## 1. Requisitos para ejecutar desde código
+## Tecnologías
 
-- Python 3.10 o superior.
-- Una cuenta de Google.
-- Un Google Sheet con las hojas `Gastos`, `Resumen` y `Configuración`.
+- **Interfaz:** React, TypeScript, Vite y Recharts.
+- **Escritorio:** Electron.
+- **API:** Java 21, Spring Boot, Spring Data JPA e Hibernate.
+- **Persistencia:** SQLite.
+- **Contenedores:** Docker Compose, con Nginx sirviendo la interfaz y
+  redirigiendo las peticiones de API al backend.
 
-Instala las dependencias:
+## Estructura del repositorio
+
+```text
+backend/
+  src/main/java/.../gestorgastos/
+    categoria/       Categorías y tipos de movimiento
+    gasto/           Operaciones de gastos
+    ingreso/         Operaciones de ingresos
+    movimiento/      Operaciones comunes e importación/exportación CSV
+    dto/             Modelos de intercambio de datos
+    estadisticas/    Estadísticas, servicios y consultas
+    informe/         Plantillas y generación de informes
+    backup/          Copias de seguridad y restauración
+    shared/          Componentes compartidos, configuración y tareas
+  src/test/          Pruebas del backend
+frontend/
+  src/features/      Pantallas y lógica agrupadas por funcionalidad
+  src/components/    Componentes compartidos de interfaz
+  electron/          Proceso principal y configuración de escritorio
+  scripts/           Preparación del backend y empaquetado Electron
+```
+
+## Secciones de la aplicación
+
+| Ruta | Sección |
+| --- | --- |
+| `/` | Resumen financiero |
+| `/movimientos` | Consulta y gestión de movimientos |
+| `/estadisticas` | Estadísticas de gastos, balance y ahorro |
+| `/categorias` | Gestión de categorías |
+| `/importacion-exportacion` | Importación y exportación de datos |
+| `/informes-pdf` | Informes PDF y sus plantillas |
+| `/backups` | Gestión y restauración de copias de seguridad |
+| `/ajustes` | Preferencias y configuración |
+
+La API se organiza bajo `/api`. Entre sus recursos principales están
+`/gastos`, `/ingresos`, `/categorias`, `/movimientos`, `/estadisticas`,
+`/informes/plantillas` y `/backups`. La documentación OpenAPI se habilita con
+SpringDoc en el backend.
+
+## Requisitos
+
+- **Desarrollo web y escritorio:** Node.js y npm.
+- **Backend y empaquetado de escritorio:** JDK 21. El empaquetado de Electron
+  utiliza `jlink`, incluido en el JDK. Maven se ejecuta mediante el wrapper
+  incluido en `backend`.
+- **Docker:** Docker Engine con el complemento Docker Compose.
+
+## Ejecución con Docker Compose
+
+Desde la raíz del proyecto:
 
 ```bash
-pip install -r requirements.txt
+docker compose up --build
 ```
 
-Ejecuta:
+Abre <http://localhost:8080>. El contenedor de Nginx sirve la interfaz y
+redirige `/api` al backend. SQLite y las copias de seguridad se guardan en el
+volumen `gestor_gastos_data`; los datos se conservan al recrear los
+contenedores.
+
+Para detener la aplicación sin borrar los datos:
 
 ```bash
-python main.py
+docker compose down
 ```
 
-## 2. Crear las credenciales de Google
-
-Entra en Google Cloud Console:
-
-https://console.cloud.google.com/
-
-### Crear proyecto
-
-Crea un proyecto nuevo, por ejemplo `GestorGastos`.
-
-### Activar APIs
-
-En **APIs y servicios → Biblioteca**, activa:
-
-- Google Sheets API
-- Google Drive API
-
-### Crear cuenta de servicio
-
-Ve a **IAM y administración → Cuentas de servicio** y crea una cuenta de servicio.
-
-Después entra en la cuenta creada:
-
-**Claves → Agregar clave → Crear clave nueva → JSON**
-
-Google descargará un archivo JSON. No lo publiques ni lo subas a GitHub.
-
-## 3. Compartir el Google Sheet
-
-El JSON contiene una dirección parecida a:
-
-```text
-gestor-gastos@mi-proyecto.iam.gserviceaccount.com
-```
-
-Comparte tu Google Sheet con esa dirección y dale permiso de **Editor**.
-
-No es necesario hacer público el documento.
-
-## 4. Estructura del Google Sheet
-
-Debe haber tres hojas exactamente:
-
-```text
-Gastos
-Resumen
-Configuración
-```
-
-### Gastos
-
-La primera fila debe contener:
-
-| Fecha | Compra | Concepto | Valor |
-|---|---|---|---|
-| 01/10/2026 | Mercadona | Alimentación | 25,50 |
-
-### Configuración
-
-Debe existir una columna:
-
-```text
-Conceptos
-```
-
-Por ejemplo:
-
-| Conceptos |
-|---|
-| Alimentación |
-| Ocio |
-| Transporte |
-| Vivienda |
-
-### Resumen
-
-La aplicación utiliza esta hoja como parte de la estructura del documento. El resumen mostrado por la aplicación se calcula a partir de `Gastos`.
-
-## 5. Configurar la aplicación
-
-Abre la aplicación y entra en:
-
-**⚙ Ajustes**
-
-Introduce la URL del Google Sheet y selecciona el JSON descargado de Google Cloud.
-
-La aplicación validará el JSON y copiará las credenciales a una carpeta privada del usuario.
-
-Después de guardar correctamente la configuración, la URL queda almacenada localmente. En las siguientes ejecuciones no será necesario introducirla de nuevo.
-
-## 6. ¿Dónde se guardan las credenciales?
-
-En Windows:
-
-```text
-%LOCALAPPDATA%\GestorGastos\
-```
-
-Normalmente será:
-
-```text
-C:\Users\TU_USUARIO\AppData\Local\GestorGastos\
-```
-
-Dentro se guardan:
-
-```text
-credentials.json
-config.json
-```
-
-`credentials.json` contiene la clave privada de la cuenta de servicio, por lo que debe mantenerse privada.
-
-`config.json` contiene la URL del Google Sheet.
-
-La aplicación **no guarda estos archivos junto al `.exe`**.
-
-## 7. Generar el `.exe`
-
-Instala PyInstaller:
+Para eliminar también el volumen, la base de datos y las copias de seguridad:
 
 ```bash
-pip install pyinstaller
+docker compose down --volumes
 ```
 
-Genera el ejecutable:
+## Desarrollo web local
+
+1. Inicia el backend desde la carpeta `backend`:
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+   En Windows PowerShell, utiliza `.\mvnw.cmd spring-boot:run`.
+
+2. En otra terminal, instala dependencias e inicia Vite desde `frontend`:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+   Vite sirve la interfaz en <http://localhost:5173> y reenvía `/api` a
+   `http://127.0.0.1:8080`.
+
+La configuración del backend se encuentra en
+`backend/src/main/resources/application*.properties`. El perfil de desarrollo
+permite importar el archivo `.env` de la raíz. Usa `.env.example` como
+referencia para las variables de configuración y no guardes valores privados
+en el repositorio.
+
+## Aplicación de escritorio
+
+Desde `frontend`, instala las dependencias con `npm install`. Con Node.js y
+JDK 21 disponibles:
 
 ```bash
-pyinstaller --onefile --windowed --name GestorGastos main.py
+npm run desktop:dev
 ```
 
-El ejecutable aparecerá en:
+El comando empaqueta el backend, prepara un runtime Java reducido con `jlink`
+y abre Electron junto con Vite. En Windows, también se puede iniciar con
+`start.bat` desde la raíz, después de instalar las dependencias del frontend.
 
-```text
-dist/GestorGastos.exe
-```
-
-Puedes distribuir ese archivo. El usuario tendrá que configurar sus propias credenciales y su propio Google Sheet.
-
-## 8. Seguridad
-
-No incluyas nunca en Git:
-
-- `credentials.json`
-- claves privadas
-- credenciales de Google
-- configuraciones privadas
-
-El `.gitignore` del proyecto ya excluye los archivos sensibles.
-
-La cuenta de servicio solo debería tener acceso al Google Sheet que el usuario haya compartido expresamente con ella.
-
-## 9. Solución de problemas
-
-### `ModuleNotFoundError: No module named 'services'`
-
-Ejecuta la aplicación desde la raíz:
+Para generar el instalador de Windows NSIS:
 
 ```bash
-python main.py
+npm run desktop:build
 ```
 
-No ejecutes directamente:
+Electron inicia el backend con el perfil `electron`. En el primer inicio se
+crea `.env.electron` en el directorio de datos de la aplicación; ahí se puede
+configurar `APP_DATA_DIR`. La plantilla está en `.env.electron.example`.
+La base de datos y las copias de seguridad de escritorio se almacenan bajo la
+ruta de datos configurada.
+
+## Pruebas y comprobaciones
+
+Backend, desde `backend`:
 
 ```bash
-python ui/app.py
+./mvnw test
 ```
 
-### No se puede conectar con Google Sheets
+Frontend, desde `frontend`:
 
-Comprueba:
-
-1. Google Sheets API está habilitada.
-2. Google Drive API está habilitada.
-3. El JSON corresponde a una cuenta de servicio.
-4. El Sheet está compartido con `client_email` del JSON.
-5. El permiso de la cuenta de servicio es `Editor`.
-6. Las hojas se llaman exactamente `Gastos`, `Resumen` y `Configuración`.
-
-### Los importes dan error
-
-Se aceptan formatos como:
-
-```text
-2,85
-2,85 €
-10.50
-1.234,56 €
+```bash
+npm run build
+npm run lint
 ```
 
-## Licencia
+## Copias de seguridad y datos
 
-Añade aquí la licencia que quieras utilizar para el proyecto.
+El backend crea una copia al iniciar si no hay ninguna o si la más reciente
+tiene más de 24 horas. Además, programa copias diarias, semanales y mensuales.
+La retención predeterminada es de 7 copias diarias, 4 semanales y 6 mensuales.
+Las rutas de almacenamiento dependen del perfil de Spring; en Docker y
+Electron se pueden configurar con `APP_DATA_DIR`.
+
+Antes de restaurar o borrar datos, comprueba la ruta de almacenamiento y
+conserva una copia válida de la base de datos.

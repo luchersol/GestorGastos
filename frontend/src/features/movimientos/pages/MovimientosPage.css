@@ -1,0 +1,212 @@
+.movement-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.movement-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.movement-toolbar h2 {
+    margin: 0 0 16px;
+    font-size: 17px;
+}
+
+.movement-toolbar p {
+    margin: 0;
+    color: var(--color-secondary);
+    font-size: 14px;
+}
+
+.movement-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.movement-filters input:not([type="checkbox"]),
+.movement-filters select {
+    min-width: 150px;
+    padding: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+.movement-filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.movement-period-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.movement-period-toggle input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.movement-period-toggle-track {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--color-border);
+    transition: background 0.2s ease;
+}
+
+.movement-period-toggle-track::after {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--color-surface);
+    content: "";
+    transition: transform 0.2s ease;
+}
+
+.movement-period-toggle input:checked + .movement-period-toggle-track {
+    background: var(--color-primary);
+}
+
+.movement-period-toggle input:checked + .movement-period-toggle-track::after {
+    transform: translateX(14px);
+}
+
+.movement-period-toggle input:focus-visible + .movement-period-toggle-track {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+.movement-filters input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.movement-month-pagination {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.movement-month-pagination span {
+    min-width: 150px;
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-transform: capitalize;
+}
+
+.movement-month-pagination button {
+    padding: 7px 12px;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.movement-list {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+.movement-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 8px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.movement-item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.movement-item-info > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.movement-item-info strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.movement-item-info span,
+.movement-item-date {
+    color: var(--color-secondary);
+    font-size: 12px;
+}
+
+.movement-type-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.movement-type-icon.income {
+    background: var(--color-income-light);
+    color: var(--color-income);
+}
+
+.movement-type-icon.expense {
+    background: var(--color-expense-light);
+    color: var(--color-expense);
+}
+
+@media (max-width: 650px) {
+    .movement-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .movement-month-pagination {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+
+    .movement-item {
+        flex-wrap: wrap;
+    }
+
+    .movement-item-date {
+        margin-left: 50px;
+    }
+}
