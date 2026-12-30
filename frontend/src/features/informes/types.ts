@@ -10,9 +10,11 @@ export interface MovimientoInforme {
     categoriaId: number;
     categoriaNombre: string;
     observaciones: string;
+    gastoReembolsoId?: number | null;
 }
 
 export interface DatosInforme {
     movimientos: MovimientoInforme[];
     categorias: Categoria[];
+    reembolsos: { gastoId: number; importe: number }[];
 }

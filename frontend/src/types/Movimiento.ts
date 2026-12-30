@@ -12,4 +12,7 @@ export interface Movimiento {
     categoria?: Categoria;
     categoriaNombre?: string;
     observaciones?: string;
+    gastoReembolsoId?: number | null;
+    gastoReembolsoConcepto?: string;
+    importeReembolsado?: number;
 }

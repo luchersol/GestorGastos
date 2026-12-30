@@ -13,6 +13,7 @@ type MovimientoDatos = {
     fecha: string;
     categoriaId: number;
     observaciones?: string;
+    gastoReembolsoId?: number | null;
 };
 
 type MovimientoCrear = MovimientoDatos & {
@@ -28,17 +29,36 @@ const movimientoService = {
             ingresoService.obtenerTodos()
         ]);
 
+        const importesReembolsados = new Map<number, number>();
+        for (const ingreso of respuesta[1]) {
+            if (ingreso.gastoReembolsoId != null) {
+                importesReembolsados.set(
+                    ingreso.gastoReembolsoId,
+                    (importesReembolsados.get(ingreso.gastoReembolsoId) ?? 0) +
+                        ingreso.importe
+                );
+            }
+        }
+
         const movimientos: Movimiento[] = [
             ...respuesta[0].map(gasto => ({
                 ...gasto,
                 categoriaId: gasto.categoria?.id ?? gasto.categoriaId,
                 observaciones: gasto.descripcion ?? gasto.observaciones,
+                importeReembolsado:
+                    importesReembolsados.get(gasto.id) ?? 0,
                 tipo: "GASTO" as const
             })),
             ...respuesta[1].map(ingreso => ({
                 ...ingreso,
                 categoriaId: ingreso.categoria?.id ?? ingreso.categoriaId,
                 observaciones: ingreso.descripcion ?? ingreso.observaciones,
+                gastoReembolsoConcepto:
+                    ingreso.gastoReembolsoId == null
+                        ? undefined
+                        : respuesta[0].find(
+                            gasto => gasto.id === ingreso.gastoReembolsoId
+                        )?.concepto ?? "Gasto asociado",
                 tipo: "INGRESO" as const
             }))
         ];

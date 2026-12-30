@@ -19,10 +19,23 @@ import com.luchersol.gestorgastos.gasto.Gasto;
 /** Consultas de lectura optimizadas para las pantallas de estadísticas. */
 public interface EstadisticasRepository extends Repository<Gasto, Long> {
 
-    @Query("SELECT COALESCE(SUM(i.importe), 0) FROM Ingreso i")
+    @Query("""
+        SELECT COALESCE(SUM(i.importe), 0)
+        FROM Ingreso i
+        WHERE i.gastoReembolso IS NULL
+        """)
     BigDecimal obtenerTotalIngresos();
 
-    @Query("SELECT COALESCE(SUM(g.importe), 0) FROM Gasto g")
+    @Query("""
+        SELECT COALESCE(SUM(
+            g.importe - COALESCE((
+                SELECT SUM(i.importe)
+                FROM Ingreso i
+                WHERE i.gastoReembolso.id = g.id
+            ), 0)
+        ), 0)
+        FROM Gasto g
+        """)
     BigDecimal obtenerTotalGastos();
 
     @Query("""
@@ -51,6 +64,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
             'INGRESO'
         )
         FROM Ingreso i
+        WHERE i.gastoReembolso IS NULL
         ORDER BY i.fecha DESC, i.id DESC
         """)
     List<MovimientoResumenDTO> obtenerUltimosIngresos(Pageable pageable);
@@ -59,7 +73,13 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
         SELECT new com.luchersol.gestorgastos.estadisticas.dto.GastoPorCategoriaDTO(
             c.nombre,
             c.color,
-            SUM(g.importe)
+            SUM(
+                g.importe - COALESCE((
+                    SELECT SUM(i.importe)
+                    FROM Ingreso i
+                    WHERE i.gastoReembolso.id = g.id
+                ), 0)
+            )
         )
         FROM Gasto g
         JOIN g.categoria c
@@ -74,7 +94,13 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
             c.nombre,
             c.color,
             c.limiteMensual,
-            COALESCE(SUM(g.importe), 0)
+            COALESCE(SUM(
+                g.importe - COALESCE((
+                    SELECT SUM(i.importe)
+                    FROM Ingreso i
+                    WHERE i.gastoReembolso.id = g.id
+                ), 0)
+            ), 0)
         )
         FROM Categoria c
         LEFT JOIN Gasto g
@@ -95,7 +121,11 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     @Query("""
         SELECT new com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO(
             g.fecha,
-            g.importe
+            g.importe - COALESCE((
+                SELECT SUM(i.importe)
+                FROM Ingreso i
+                WHERE i.gastoReembolso.id = g.id
+            ), 0)
         )
         FROM Gasto g
         ORDER BY g.fecha
@@ -105,7 +135,11 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
     @Query("""
         SELECT new com.luchersol.gestorgastos.estadisticas.dto.MovimientoEstadisticoDTO(
             g.fecha,
-            g.importe
+            g.importe - COALESCE((
+                SELECT SUM(i.importe)
+                FROM Ingreso i
+                WHERE i.gastoReembolso.id = g.id
+            ), 0)
         )
         FROM Gasto g
         WHERE g.fecha >= :fechaInicio
@@ -123,6 +157,7 @@ public interface EstadisticasRepository extends Repository<Gasto, Long> {
             i.importe
         )
         FROM Ingreso i
+        WHERE i.gastoReembolso IS NULL
         ORDER BY i.fecha
         """)
     List<MovimientoEstadisticoDTO> obtenerMovimientosDeIngreso();

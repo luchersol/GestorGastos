@@ -9,4 +9,5 @@ export interface Ingreso {
     categoria?: Categoria;
     descripcion?: string;
     observaciones?: string;
+    gastoReembolsoId?: number | null;
 }

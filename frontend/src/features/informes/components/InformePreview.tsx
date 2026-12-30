@@ -71,6 +71,9 @@ function tablaMovimientos(
                                     <SensitiveValue tipo="detalles">
                                         {movimiento.concepto}
                                     </SensitiveValue>
+                                    {movimiento.gastoReembolsoId != null && (
+                                        <small>Reembolso asociado a un gasto</small>
+                                    )}
                                 </td>
                                 <td>{movimiento.categoriaNombre}</td>
                                 <td className="pdf-report-number">
@@ -105,8 +108,28 @@ function InformePreview({
     const movimientos = informe.movimientos;
     const gastos = movimientos.filter(movimiento => movimiento.tipo === "GASTO");
     const ingresos = movimientos.filter(movimiento => movimiento.tipo === "INGRESO");
-    const totalGastos = gastos.reduce((total, gasto) => total + gasto.importe, 0);
-    const totalIngresos = ingresos.reduce(
+    const ingresosOrdinarios = ingresos.filter(
+        ingreso => ingreso.gastoReembolsoId == null
+    );
+    const reembolsosPorGasto = new Map<number, number>();
+    for (const reembolso of informe.reembolsos) {
+        reembolsosPorGasto.set(
+            reembolso.gastoId,
+            (reembolsosPorGasto.get(reembolso.gastoId) ?? 0) +
+                reembolso.importe
+        );
+    }
+    const totalGastosBrutos = gastos.reduce(
+        (total, gasto) => total + gasto.importe,
+        0
+    );
+    const totalReembolsado = gastos.reduce(
+        (total, gasto) =>
+            total + (reembolsosPorGasto.get(gasto.id) ?? 0),
+        0
+    );
+    const totalGastos = totalGastosBrutos - totalReembolsado;
+    const totalIngresos = ingresosOrdinarios.reduce(
         (total, ingreso) => total + ingreso.importe,
         0
     );
@@ -123,11 +146,24 @@ function InformePreview({
     const movimientosPorCategoria = new Map<string, number>();
 
     for (const movimiento of movimientos) {
+        if (
+            movimiento.tipo === "INGRESO" &&
+            movimiento.gastoReembolsoId != null
+        ) {
+            continue;
+        }
+        const importe = movimiento.tipo === "GASTO"
+            ? Math.max(
+                0,
+                movimiento.importe -
+                    (reembolsosPorGasto.get(movimiento.id) ?? 0)
+            )
+            : movimiento.importe;
         const categoriaKey = `${movimiento.categoriaId}-${movimiento.tipo}`;
         movimientosPorCategoria.set(
             categoriaKey,
             (movimientosPorCategoria.get(categoriaKey) ?? 0) +
-                movimiento.importe
+                importe
         );
 
         const mes = movimiento.fecha.slice(0, 7);
@@ -136,9 +172,9 @@ function InformePreview({
             gastos: 0
         };
         if (movimiento.tipo === "GASTO") {
-            totalesMes.gastos += movimiento.importe;
+            totalesMes.gastos += importe;
         } else {
-            totalesMes.ingresos += movimiento.importe;
+            totalesMes.ingresos += importe;
         }
         totalesPorMes.set(mes, totalesMes);
 
@@ -148,12 +184,12 @@ function InformePreview({
             );
             totalesPorCategoria.set(movimiento.categoriaId, {
                 nombre: movimiento.categoriaNombre,
-                importe: (categoria?.importe ?? 0) + movimiento.importe
+                importe: (categoria?.importe ?? 0) + importe
             });
             mayorGastoDia.set(
                 movimiento.fecha,
                 (mayorGastoDia.get(movimiento.fecha) ?? 0) +
-                    movimiento.importe
+                    importe
             );
         }
     }
@@ -219,7 +255,23 @@ function InformePreview({
                                 </strong>
                             </div>
                             <div>
-                                <span>Gastos</span>
+                                <span>Gastos brutos</span>
+                                <strong className="expense-text">
+                                    <SensitiveValue>
+                                        {formatoEuro.format(totalGastosBrutos)}
+                                    </SensitiveValue>
+                                </strong>
+                            </div>
+                            <div>
+                                <span>Reembolsos</span>
+                                <strong className="income-text">
+                                    <SensitiveValue>
+                                        {formatoEuro.format(totalReembolsado)}
+                                    </SensitiveValue>
+                                </strong>
+                            </div>
+                            <div>
+                                <span>Gastos netos</span>
                                 <strong className="expense-text">
                                     <SensitiveValue>
                                         {formatoEuro.format(totalGastos)}

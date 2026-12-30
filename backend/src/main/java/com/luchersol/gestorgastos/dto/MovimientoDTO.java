@@ -20,6 +20,7 @@ public class MovimientoDTO {
     private LocalDate fecha;
     private String descripcion;
     private Long categoriaId;
+    private Long gastoReembolsoId;
 
     public Gasto toGasto() {
         return toMovimiento(Gasto::new);

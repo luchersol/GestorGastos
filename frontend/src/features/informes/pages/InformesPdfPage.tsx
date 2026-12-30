@@ -223,13 +223,17 @@ function normalizarMovimiento(
         fecha: movimiento.fecha,
         concepto: movimiento.concepto,
         importe: movimiento.importe,
-        categoriaId: movimiento.categoriaId,
+        categoriaId: movimiento.categoria?.id ?? movimiento.categoriaId,
         categoriaNombre:
             movimiento.categoria?.nombre ??
             categorias.get(movimiento.categoriaId) ??
             "Sin categoría",
         observaciones:
-            movimiento.descripcion ?? movimiento.observaciones ?? ""
+            movimiento.descripcion ?? movimiento.observaciones ?? "",
+        gastoReembolsoId:
+            tipo === "INGRESO" && "gastoReembolsoId" in movimiento
+                ? movimiento.gastoReembolsoId ?? null
+                : null
     };
 }
 
@@ -609,7 +613,7 @@ function InformesPdfPage() {
                 necesitaDatosMovimiento && incluirGastos
                     ? gastoService.obtenerTodos()
                     : Promise.resolve([] as Gasto[]),
-                necesitaDatosMovimiento && incluirIngresos
+                necesitaDatosMovimiento && (incluirGastos || incluirIngresos)
                     ? ingresoService.obtenerTodos()
                     : Promise.resolve([] as Ingreso[]),
                 necesitaCategorias
@@ -630,6 +634,11 @@ function InformesPdfPage() {
                 )
             ]
                 .filter(movimiento =>
+                    movimiento.tipo === "GASTO"
+                        ? incluirGastos
+                        : incluirIngresos
+                )
+                .filter(movimiento =>
                     dentroDelPeriodo(movimiento.fecha, desde, hasta)
                 )
                 .sort((a, b) =>
@@ -637,7 +646,15 @@ function InformesPdfPage() {
                     a.concepto.localeCompare(b.concepto, "es")
                 );
 
-            setInforme({ movimientos, categorias });
+            const reembolsos = ingresos.flatMap(ingreso =>
+                ingreso.gastoReembolsoId == null
+                    ? []
+                    : [{
+                        gastoId: ingreso.gastoReembolsoId,
+                        importe: ingreso.importe
+                    }]
+            );
+            setInforme({ movimientos, categorias, reembolsos });
         } catch (e) {
             console.error("Error al preparar el informe PDF:", e);
             setError("No se han podido cargar los datos del informe.");

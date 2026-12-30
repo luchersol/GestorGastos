@@ -170,6 +170,14 @@
     font-size: 12px;
 }
 
+.movement-item-info .movement-refund-label {
+    overflow: hidden;
+    color: var(--color-income);
+    text-overflow: ellipsis;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .movement-type-icon {
     width: 38px;
     height: 38px;

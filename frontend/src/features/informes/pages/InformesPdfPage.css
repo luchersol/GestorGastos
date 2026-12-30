@@ -797,6 +797,33 @@
         margin: 14mm;
     }
 
+    :root,
+    html:root[data-theme="dark"] {
+        color-scheme: light;
+        --color-background: #F5F6FA;
+        --color-surface: #FFFFFF;
+        --color-sidebar: #FFFFFF;
+        --color-primary-light: #E9ECFC;
+        --color-income-light: #E5F5EE;
+        --color-expense-light: #FBEAEC;
+        --color-text: #20283A;
+        --color-text-secondary: #778096;
+        --color-text-muted: #A0A7B5;
+        --color-border: #E5E8EF;
+        --color-control-background: #F1F5F9;
+        --color-control-border: #E2E8F0;
+        --color-control-text: #334155;
+        --color-scrollbar: #C9CED9;
+        --color-success-background: #DCFCE7;
+        --color-success-text: #15803D;
+        --color-error-background: #FEE2E2;
+        --color-error-text: #DC2626;
+        --bg: #FFFFFF;
+        --text: #778096;
+        --text-h: #20283A;
+        --border: #E5E4E7;
+    }
+
     html,
     body,
     #root {
@@ -804,6 +831,7 @@
         min-height: 0 !important;
         overflow: visible !important;
         background: white !important;
+        background-image: none !important;
     }
 
     .app-layout {

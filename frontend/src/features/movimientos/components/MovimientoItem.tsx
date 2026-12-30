@@ -12,10 +12,16 @@ function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
 
     const esIngreso = movimiento.tipo === "INGRESO";
 
-    const importe = new Intl.NumberFormat("es-ES", {
+    const formatoEuro = new Intl.NumberFormat("es-ES", {
         style: "currency",
         currency: "EUR"
-    }).format(movimiento.importe);
+    });
+    const importeReembolsado = movimiento.importeReembolsado ?? 0;
+    const importe = formatoEuro.format(
+        esIngreso
+            ? movimiento.importe
+            : Math.max(0, movimiento.importe - importeReembolsado)
+    );
 
     const fecha = new Intl.DateTimeFormat("es-ES").format(
         new Date(`${movimiento.fecha}T00:00:00`)
@@ -45,6 +51,21 @@ function MovimientoItem({ movimiento, onEditar, onEliminar }: Props) {
                             movimiento.categoria?.nombre ??
                             "Sin categoría"}
                     </span>
+                    {movimiento.gastoReembolsoId != null && (
+                        <span className="movement-refund-label">
+                            Reembolso de{" "}
+                            {movimiento.gastoReembolsoConcepto ?? "un gasto"}
+                        </span>
+                    )}
+                    {!esIngreso && (movimiento.importeReembolsado ?? 0) > 0 && (
+                        <span className="movement-refund-label">
+                            <SensitiveValue>
+                                Original {formatoEuro.format(movimiento.importe)}
+                                {" · Reembolsado "}
+                                {formatoEuro.format(importeReembolsado)}
+                            </SensitiveValue>
+                        </span>
+                    )}
                 </div>
 
             </div>

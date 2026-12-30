@@ -4,11 +4,15 @@ import type { FormEvent } from "react";
 
 import type { TipoMovimiento, Movimiento } from "../../../types/Movimiento";
 import type { Categoria } from "../../../types/Categoria";
+import type { Gasto } from "../../../types/Gasto";
+import type { Ingreso } from "../../../types/Ingreso";
 
 import FormField from "../../../components/forms/FormField";
 import { SensitiveRegion } from "../../../components/common/SensitiveData";
 import movimientoService from "../services/movimientoService";
 import categoriaService from "../../categorias/services/categoriaService";
+import gastoService from "../services/gastoService";
+import ingresoService from "../services/ingresoService";
 import MovimientoCategoriaField from "./MovimientoCategoriaField";
 
 import "./MovimientoForm.css";
@@ -46,6 +50,16 @@ function MovimientoForm({
     const [observaciones, setObservaciones] = useState(
         movimiento?.observaciones ?? ""
     );
+
+    const [gastoReembolsoId, setGastoReembolsoId] = useState(
+        movimiento?.gastoReembolsoId?.toString() ?? ""
+    );
+    const [gastosParaReembolso, setGastosParaReembolso] = useState<Gasto[]>([]);
+    const [ingresosParaReembolso, setIngresosParaReembolso] =
+        useState<Ingreso[]>([]);
+    const [cargandoReembolsos, setCargandoReembolsos] =
+        useState(tipo === "INGRESO");
+    const [errorReembolsos, setErrorReembolsos] = useState("");
 
     const [categorias, setCategorias] = useState<Categoria[]>([]);
     const [cargandoCategorias, setCargandoCategorias] = useState(true);
@@ -100,6 +114,68 @@ function MovimientoForm({
 
     }, [tipo]);
 
+    useEffect(() => {
+        if (tipo !== "INGRESO") {
+            return;
+        }
+
+        let cancelado = false;
+
+        async function cargarReembolsos() {
+            try {
+                setCargandoReembolsos(true);
+                setErrorReembolsos("");
+                const [gastos, ingresos] = await Promise.all([
+                    gastoService.obtenerTodos(),
+                    ingresoService.obtenerTodos()
+                ]);
+                if (!cancelado) {
+                    setGastosParaReembolso(gastos);
+                    setIngresosParaReembolso(ingresos);
+                }
+            } catch (error) {
+                console.error("Error al cargar los gastos para reembolso:", error);
+                if (!cancelado) {
+                    setErrorReembolsos(
+                        "No se han podido cargar los gastos para asociar."
+                    );
+                }
+            } finally {
+                if (!cancelado) {
+                    setCargandoReembolsos(false);
+                }
+            }
+        }
+
+        void cargarReembolsos();
+
+        return () => {
+            cancelado = true;
+        };
+    }, [tipo]);
+
+    const opcionesGastoReembolso = gastosParaReembolso
+        .map(gasto => {
+            const importeReembolsado = ingresosParaReembolso
+                .filter(ingreso =>
+                    ingreso.gastoReembolsoId === gasto.id &&
+                    ingreso.id !== movimiento?.id
+                )
+                .reduce((total, ingreso) => total + ingreso.importe, 0);
+
+            return {
+                gasto,
+                disponible: gasto.importe - importeReembolsado
+            };
+        })
+        .filter(({ gasto, disponible }) =>
+            disponible > 0 || gasto.id === Number(gastoReembolsoId)
+        )
+        .sort((a, b) =>
+            b.gasto.fecha.localeCompare(a.gasto.fecha) ||
+            a.gasto.concepto.localeCompare(b.gasto.concepto, "es")
+        );
+
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 
         event.preventDefault();
@@ -130,13 +206,37 @@ function MovimientoForm({
             return;
         }
 
+        const gastoReembolsoSeleccionado = gastoReembolsoId
+            ? opcionesGastoReembolso.find(
+                opcion => opcion.gasto.id === Number(gastoReembolsoId)
+            )
+            : undefined;
+        if (gastoReembolsoId && !gastoReembolsoSeleccionado) {
+            setError("Selecciona un gasto disponible para asociar el reembolso.");
+            return;
+        }
+        if (
+            gastoReembolsoSeleccionado &&
+            valorImporte > gastoReembolsoSeleccionado.disponible
+        ) {
+            setError(
+                "El reembolso no puede superar el importe pendiente del gasto."
+            );
+            return;
+        }
+
         const datos = {
             concepto: conceptoValidado,
             importe: valorImporte,
             fecha,
             categoriaId: valorCategoria,
             observaciones: observaciones.trim(),
-            tipo
+            tipo,
+            gastoReembolsoId: esGasto
+                ? null
+                : gastoReembolsoId
+                    ? Number(gastoReembolsoId)
+                    : null
         };
 
         try {
@@ -288,6 +388,49 @@ function MovimientoForm({
                         }
                         onCambiar={setCategoriaId}
                     />
+
+                    {!esGasto && (
+                        <FormField
+                            className="form-group"
+                            htmlFor="gastoReembolsoId"
+                            label="Asociar como reembolso de un gasto"
+                        >
+                            <select
+                                id="gastoReembolsoId"
+                                value={gastoReembolsoId}
+                                onChange={event =>
+                                    setGastoReembolsoId(event.target.value)
+                                }
+                                disabled={cargandoReembolsos}
+                            >
+                                <option value="">No es un reembolso</option>
+                                {opcionesGastoReembolso.map(
+                                    ({ gasto, disponible }) => (
+                                        <option
+                                            key={gasto.id}
+                                            value={gasto.id}
+                                        >
+                                            {new Intl.DateTimeFormat("es-ES").format(
+                                                new Date(`${gasto.fecha}T00:00:00`)
+                                            )}{" "}
+                                            · {gasto.concepto} · quedan{" "}
+                                            {new Intl.NumberFormat("es-ES", {
+                                                style: "currency",
+                                                currency: "EUR"
+                                            }).format(disponible)}
+                                        </option>
+                                    )
+                                )}
+                            </select>
+                            <small>
+                                Los reembolsos vinculados reducen el gasto neto y no
+                                se cuentan como ingresos ordinarios.
+                            </small>
+                            {errorReembolsos && (
+                                <p className="form-error">{errorReembolsos}</p>
+                            )}
+                        </FormField>
+                    )}
 
                     <FormField
                         className="form-group"
