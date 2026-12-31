@@ -5,16 +5,20 @@ import BackupItem from "./BackupItem";
 interface Props {
     backups: Backup[];
     onValidar: (nombre: string) => void;
+    onRestaurar: (nombre: string) => void;
     onEliminar: (nombre: string) => void;
     validando: string | null;
+    restaurando: string | null;
     eliminando: string | null;
 }
 
 function BackupList({
     backups,
     onValidar,
+    onRestaurar,
     onEliminar,
     validando,
+    restaurando,
     eliminando
 }: Props) {
 
@@ -82,8 +86,11 @@ function BackupList({
                                         key={backup.nombre}
                                         backup={backup}
                                         onValidar={onValidar}
+                                        onRestaurar={onRestaurar}
                                         onEliminar={onEliminar}
                                         validando={validando === backup.nombre}
+                                        restaurando={restaurando === backup.nombre}
+                                        restauracionEnCurso={restaurando !== null}
                                         eliminando={eliminando === backup.nombre}
                                     />
                                 ))}

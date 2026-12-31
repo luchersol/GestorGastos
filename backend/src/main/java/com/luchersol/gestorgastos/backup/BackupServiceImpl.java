@@ -19,6 +19,7 @@ import java.util.stream.Stream;
 
 import javax.sql.DataSource;
 
+import org.sqlite.SQLiteConnection;
 import org.springframework.stereotype.Service;
 
 import com.luchersol.gestorgastos.dto.BackupDTO;
@@ -148,6 +149,41 @@ public class BackupServiceImpl implements BackupService {
 
             throw new BackupException(
                     "No se pudo eliminar la copia de seguridad.", e);
+        }
+    }
+
+    @Override
+    public void restaurar(String nombre) {
+        Path archivo = obtenerRutaBackup(nombre);
+        if (!comprobarIntegridad(archivo)) {
+            throw new BackupException(
+                    "No se puede restaurar una copia de seguridad no válida.");
+        }
+
+        try {
+            crearBackup(TipoBackup.DIARIO);
+
+            try (Connection conexion = dataSource.getConnection()) {
+                if (!conexion.getAutoCommit()) {
+                    throw new BackupException(
+                            "No se puede restaurar un backup dentro de una transacción.");
+                }
+
+                SQLiteConnection conexionSQLite = conexion.unwrap(SQLiteConnection.class);
+                int resultado = conexionSQLite.getDatabase().restore(
+                        "main",
+                        archivo.toAbsolutePath().toString(),
+                        null);
+                if (resultado != 0) {
+                    throw new BackupException(
+                            "No se pudo restaurar la copia de seguridad. Código SQLite: " + resultado);
+                }
+            }
+        } catch (BackupException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new BackupException(
+                    "Error al restaurar la copia de seguridad.", e);
         }
     }
 

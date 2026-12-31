@@ -4,7 +4,7 @@ import {
     HardDrive,
     ShieldCheck,
     ShieldAlert,
-    RefreshCw,
+    RotateCcw,
     Trash2
 } from "lucide-react";
 
@@ -13,16 +13,22 @@ import type { Backup } from "../../../types/Backup";
 interface Props {
     backup: Backup;
     onValidar: (nombre: string) => void;
+    onRestaurar: (nombre: string) => void;
     onEliminar: (nombre: string) => void;
     validando: boolean;
+    restaurando: boolean;
+    restauracionEnCurso: boolean;
     eliminando: boolean;
 }
 
 function BackupItem({
     backup,
     onValidar,
+    onRestaurar,
     onEliminar,
     validando,
+    restaurando,
+    restauracionEnCurso,
     eliminando
 }: Props) {
 
@@ -113,11 +119,30 @@ function BackupItem({
 
                 <button
                     className="backup-icon-button"
-                    title="Comprobar integridad"
-                    onClick={() => onValidar(backup.nombre)}
-                    disabled={validando || eliminando}
+                    title="Restaurar esta copia"
+                    aria-label={`Restaurar la copia ${backup.nombre}`}
+                    onClick={() => onRestaurar(backup.nombre)}
+                    disabled={
+                        !backup.valido
+                        || restauracionEnCurso
+                        || validando
+                        || eliminando
+                    }
                 >
-                    <RefreshCw
+                    <RotateCcw
+                        size={17}
+                        className={restaurando ? "backup-spin" : ""}
+                    />
+                </button>
+
+                <button
+                    className="backup-icon-button"
+                    title="Comprobar integridad"
+                    aria-label={`Comprobar integridad de ${backup.nombre}`}
+                    onClick={() => onValidar(backup.nombre)}
+                    disabled={validando || eliminando || restauracionEnCurso}
+                >
+                    <ShieldCheck
                         size={17}
                         className={validando ? "backup-spin" : ""}
                     />
@@ -126,8 +151,9 @@ function BackupItem({
                 <button
                     className="backup-icon-button backup-delete-button"
                     title="Eliminar copia"
+                    aria-label={`Eliminar la copia ${backup.nombre}`}
                     onClick={() => onEliminar(backup.nombre)}
-                    disabled={eliminando || validando}
+                    disabled={eliminando || validando || restauracionEnCurso}
                 >
                     <Trash2 size={17} />
                 </button>

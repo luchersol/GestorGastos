@@ -30,6 +30,13 @@ const comprobarIntegridad = async (
     return response.data;
 };
 
+const restaurar = async (nombre: string): Promise<void> => {
+
+    await api.post(
+        `${URL}/${encodeURIComponent(nombre)}/restaurar`
+    );
+};
+
 const eliminar = async (nombre: string): Promise<void> => {
 
     await api.delete(
@@ -41,6 +48,7 @@ const backupService = {
     obtenerTodos,
     crear,
     comprobarIntegridad,
+    restaurar,
     eliminar
 };
 

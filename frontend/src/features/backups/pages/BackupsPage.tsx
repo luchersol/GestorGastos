@@ -23,6 +23,8 @@ function BackupPage() {
     const [validando, setValidando] = useState<string | null>(null);
     const [eliminando, setEliminando] = useState<string | null>(null);
     const [backupAEliminar, setBackupAEliminar] = useState<string | null>(null);
+    const [restaurando, setRestaurando] = useState<string | null>(null);
+    const [backupARestaurar, setBackupARestaurar] = useState<string | null>(null);
 
     const [error, setError] = useState<string | null>(null);
     const [mensaje, setMensaje] = useState<string | null>(null);
@@ -169,6 +171,28 @@ function BackupPage() {
         }
     };
 
+    const restaurarBackup = async () => {
+        if (!backupARestaurar) return;
+        const nombre = backupARestaurar;
+        setBackupARestaurar(null);
+
+        setRestaurando(nombre);
+        setError(null);
+        setMensaje(null);
+
+        try {
+            await backupService.restaurar(nombre);
+            setMensaje(
+                `Copia restaurada correctamente. Se creó una copia diaria con los datos anteriores.`
+            );
+            await cargarBackups();
+        } catch (e) {
+            setError(obtenerMensajeError(e));
+        } finally {
+            setRestaurando(null);
+        }
+    };
+
     const ultimoBackup = backups.length > 0
         ? backups[0]
         : null;
@@ -192,6 +216,7 @@ function BackupPage() {
                     onActualizar={cargarBackups}
                     creando={creando}
                     cargando={cargando}
+                    restaurando={restaurando !== null}
                 />
 
             </header>
@@ -270,14 +295,29 @@ function BackupPage() {
                     <BackupList
                         backups={backups}
                         onValidar={comprobarIntegridad}
+                        onRestaurar={setBackupARestaurar}
                         onEliminar={setBackupAEliminar}
                         validando={validando}
+                        restaurando={restaurando}
                         eliminando={eliminando}
                     />
 
                 )}
 
             </section>
+
+            <ConfirmDialog
+                open={backupARestaurar !== null}
+                title="Restaurar copia de seguridad"
+                message={
+                    backupARestaurar
+                        ? `Los datos actuales se sustituirán por los de ${backupARestaurar}. Se guardará una copia diaria de los datos actuales antes de continuar.`
+                        : ""
+                }
+                confirmLabel="Restaurar"
+                onCancel={() => setBackupARestaurar(null)}
+                onConfirm={() => void restaurarBackup()}
+            />
 
             <ConfirmDialog
                 open={backupAEliminar !== null}

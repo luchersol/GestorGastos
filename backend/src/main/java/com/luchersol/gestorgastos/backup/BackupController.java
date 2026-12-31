@@ -51,4 +51,10 @@ public class BackupController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping("/{nombre}/restaurar")
+    public ResponseEntity<Void> restaurarBackup(@PathVariable String nombre) {
+        backupService.restaurar(nombre);
+        return ResponseEntity.noContent().build();
+    }
+
 }

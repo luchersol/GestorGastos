@@ -6,13 +6,15 @@ interface Props {
     onActualizar: () => void;
     creando: boolean;
     cargando: boolean;
+    restaurando: boolean;
 }
 
 function BackupActions({
     onCrear,
     onActualizar,
     creando,
-    cargando
+    cargando,
+    restaurando
 }: Props) {
 
     return (
@@ -21,7 +23,7 @@ function BackupActions({
             <button
                 className="button button-secondary"
                 onClick={onActualizar}
-                disabled={cargando || creando}
+                disabled={cargando || creando || restaurando}
             >
                 <RefreshCw size={17} />
                 Actualizar
@@ -30,7 +32,7 @@ function BackupActions({
             <button
                 className="button button-primary"
                 onClick={onCrear}
-                disabled={creando || cargando}
+                disabled={creando || cargando || restaurando}
             >
                 {creando ? (
                     <>
